@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FocusFlow · Seed Demo Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+  :root { --bg:#0c0b09; --card:#191610; --gold:#c8902a; --gold-lt:#e8a830; --text:#ece4d4; --tmid:#9a8a6a; --muted:#5a5038; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; flex-direction:column; gap:20px; }
+  h1 { font-family:'Space Grotesk',sans-serif; font-size:28px; letter-spacing:-1px; }
+  h1 span { color:var(--gold); }
+  p { color:var(--tmid); font-size:14px; max-width:420px; text-align:center; line-height:1.6; }
+  .btn { background:linear-gradient(135deg,var(--gold),var(--gold-lt)); color:#0c0b09; font-weight:700; border:none; border-radius:30px; padding:14px 36px; font-size:14px; cursor:pointer; transition:transform .2s,box-shadow .2s; box-shadow:0 4px 15px rgba(200,144,42,.2); font-family:'Inter',sans-serif; }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(200,144,42,.3); }
+  .btn.danger { background:linear-gradient(135deg,#e74c3c,#c0392b); box-shadow:0 4px 15px rgba(231,76,60,.2); }
+  .btn.danger:hover { box-shadow:0 6px 20px rgba(231,76,60,.3); }
+  .status { color:var(--gold); font-size:13px; font-weight:600; min-height:20px; }
+  .log { background:var(--card); border:1px solid var(--muted); border-radius:12px; padding:16px; max-width:460px; width:90%; max-height:300px; overflow-y:auto; font-size:12px; color:var(--tmid); line-height:1.8; font-family:'JetBrains Mono',monospace; }
+  .log .ok { color:#2ecc71; } .log .key { color:var(--gold); }
+  .actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+</style>
+</head>
+<body>
+
+<h1>⊙ Seed <span>Demo Data</span></h1>
+<p>Populate FocusFlow with realistic sample data across every feature so you can demonstrate the full app in your presentation.</p>
+
+<div class="actions">
+  <button class="btn" onclick="seedAll()">🚀 Seed All Data</button>
+  <button class="btn danger" onclick="clearAll()">🗑 Clear All Data</button>
+</div>
+<div class="status" id="status"></div>
+<div class="log" id="log"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function dateKey(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function isoDate(offset, hour, min) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  d.setHours(hour || 9, min || 0, 0, 0);
+  return d.toISOString();
+}
+
+const logEl = document.getElementById('log');
+const statusEl = document.getElementById('status');
+
+function log(key, msg) {
+  logEl.innerHTML += `<span class="ok">✓</span> <span class="key">${key}</span> → ${msg}<br>`;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════
+//  1. USER PROFILE
+// ═══════════════════════════════════════════════
+function seedProfile() {
+  localStorage.setItem('ff_user_name', 'Khizar');
+  localStorage.setItem('ff_quote_style', 'stoic');
+  localStorage.setItem('ff_daily_intent', 'Deep Focus');
+  localStorage.setItem('ff_theme', 'dark');
+  localStorage.setItem('ff_city_config', JSON.stringify({
+    name: 'Karachi', country: 'Pakistan', lat: 24.8607, lon: 67.0011
+  }));
+  log('ff_user_name', '"Khizar"');
+  log('ff_quote_style', '"stoic"');
+  log('ff_daily_intent', '"Deep Focus"');
+  log('ff_city_config', '"Karachi, Pakistan"');
+}
+
+// ═══════════════════════════════════════════════
+//  2. TASKS
+// ═══════════════════════════════════════════════
+function seedTasks() {
+  const tasks = [
+    { id:1, title:'Build authentication system with JWT tokens', priority:'high', category:'cat-backend', time:'2h 30m', due:dateKey(0), done:false, topPriority:true },
+    { id:2, title:'Design dashboard analytics cards', priority:'high', category:'cat-frontend', time:'1h 45m', due:dateKey(0), done:true, topPriority:true },
+    { id:3, title:'Implement dark mode toggle', priority:'medium', category:'cat-frontend', time:'1h', due:dateKey(0), done:true, topPriority:false },
+    { id:4, title:'Set up CI/CD pipeline with GitHub Actions', priority:'high', category:'cat-backend', time:'3h', due:dateKey(1), done:false, topPriority:true },
+    { id:5, title:'Write unit tests for API endpoints', priority:'medium', category:'cat-backend', time:'2h', due:dateKey(1), done:false, topPriority:false },
+    { id:6, title:'Create onboarding carousel component', priority:'medium', category:'cat-frontend', time:'1h 30m', due:dateKey(2), done:false, topPriority:false },
+    { id:7, title:'Optimize database queries for reports', priority:'low', category:'cat-backend', time:'1h', due:dateKey(3), done:false, topPriority:false },
+    { id:8, title:'Study system design patterns', priority:'low', category:'cat-learning', time:'2h', due:dateKey(4), done:false, topPriority:false },
+    { id:9, title:'Review pull request #47 — payment module', priority:'high', category:'cat-backend', time:'45m', due:dateKey(0), done:true, topPriority:false },
+    { id:10, title:'Fix responsive layout on mobile', priority:'medium', category:'cat-frontend', time:'1h', due:dateKey(-1), done:true, topPriority:false },
+    { id:11, title:'Deploy staging environment to Vercel', priority:'high', category:'cat-backend', time:'30m', due:dateKey(-1), done:true, topPriority:false },
+    { id:12, title:'Prepare presentation slides for demo day', priority:'high', category:'cat-learning', time:'2h', due:dateKey(0), done:false, topPriority:true },
+  ];
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  log('tasks', `${tasks.length} tasks (${tasks.filter(t=>t.done).length} done, ${tasks.filter(t=>!t.done).length} pending)`);
+}
+
+// ═══════════════════════════════════════════════
+//  3. CALENDAR EVENTS
+// ═══════════════════════════════════════════════
+function seedEvents() {
+  const events = [
+    { id:1, title:'Morning Deep Work Block', date:dateKey(0), category:'focus', start:'06:00', end:'08:30', desc:'Focus on core authentication module', color:'#c8902a' },
+    { id:2, title:'Team Standup', date:dateKey(0), category:'meeting', start:'09:00', end:'09:30', desc:'Daily sync with dev team', color:'#3498db' },
+    { id:3, title:'Code Review Session', date:dateKey(0), category:'review', start:'11:00', end:'12:00', desc:'Review PRs for payment module', color:'#9b59b6' },
+    { id:4, title:'Lunch & Recharge', date:dateKey(0), category:'personal', start:'13:00', end:'14:00', desc:'Take a proper break', color:'#27ae60' },
+    { id:5, title:'API Integration Sprint', date:dateKey(0), category:'focus', start:'14:30', end:'17:00', desc:'Connect frontend to REST API', color:'#c8902a' },
+    { id:6, title:'Sprint Planning', date:dateKey(1), category:'meeting', start:'10:00', end:'11:30', desc:'Plan sprint 12 priorities', color:'#3498db' },
+    { id:7, title:'DevOps Pipeline Setup', date:dateKey(1), category:'focus', start:'13:00', end:'16:00', desc:'CI/CD with GitHub Actions', color:'#c8902a' },
+    { id:8, title:'DSA Practice', date:dateKey(2), category:'learning', start:'07:00', end:'08:30', desc:'LeetCode medium problems', color:'#e67e22' },
+    { id:9, title:'UI/UX Design Review', date:dateKey(2), category:'review', start:'14:00', end:'15:30', desc:'Review Figma prototypes with designer', color:'#9b59b6' },
+    { id:10, title:'Project Deadline — MVP Demo', date:dateKey(3), category:'deadline', start:'18:00', end:'19:00', desc:'Present MVP to stakeholders', color:'#e74c3c' },
+    { id:11, title:'System Design Study', date:dateKey(4), category:'learning', start:'08:00', end:'10:00', desc:'Distributed systems chapter 5-6', color:'#e67e22' },
+    { id:12, title:'Gym & Recovery', date:dateKey(-1), category:'personal', start:'18:00', end:'19:30', desc:'Upper body workout', color:'#27ae60' },
+    { id:13, title:'Backend Architecture Call', date:dateKey(-1), category:'meeting', start:'11:00', end:'12:00', desc:'Discuss microservices migration', color:'#3498db' },
+  ];
+  localStorage.setItem('events', JSON.stringify(events));
+  log('events', `${events.length} calendar events across 6 days`);
+}
+
+// ═══════════════════════════════════════════════
+//  4. HABITS
+// ═══════════════════════════════════════════════
+function seedHabits() {
+  // Generate completed dates for streaks
+  function last(n) {
+    const dates = [];
+    for (let i = 1; i <= n; i++) dates.push(dateKey(-i));
+    return dates;
+  }
+  const habits = [
+    { id:1, name:'Morning Meditation', icon:'🧘', category:'wellness', color:'#27ae60', frequency:'daily', target:7, completedDates:[...last(12), dateKey(0)], bestStreak:12 },
+    { id:2, name:'Read 30 Pages', icon:'📖', category:'learning', color:'#e67e22', frequency:'daily', target:7, completedDates:last(8), bestStreak:8 },
+    { id:3, name:'Solve 2 DSA Problems', icon:'🧩', category:'coding', color:'#3498db', frequency:'daily', target:7, completedDates:[...last(5), dateKey(0)], bestStreak:14 },
+    { id:4, name:'No Social Media Before 12PM', icon:'📵', category:'focus', color:'#e74c3c', frequency:'daily', target:7, completedDates:[...last(18), dateKey(0)], bestStreak:18 },
+    { id:5, name:'Gym / Workout', icon:'💪', category:'wellness', color:'#c8902a', frequency:'daily', target:5, completedDates:last(4).filter((_,i)=>i%2===0).concat(last(10).filter((_,i)=>i%2===0)), bestStreak:6 },
+    { id:6, name:'Journal Before Bed', icon:'✍️', category:'wellness', color:'#9b59b6', frequency:'daily', target:7, completedDates:last(7), bestStreak:10 },
+  ];
+  localStorage.setItem('habits', JSON.stringify(habits));
+  log('habits', `${habits.length} habits with active streaks`);
+}
+
+// ═══════════════════════════════════════════════
+//  5. FOCUS SESSIONS
+// ═══════════════════════════════════════════════
+function seedFocusSessions() {
+  const sessions = [
+    // Today
+    { date:isoDate(0, 6, 15), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(0, 7, 30), duration:1500, type:'focus', title:'Focus Session' },
+    { date:isoDate(0, 14, 45), duration:1800, type:'focus', title:'Focus Session' },
+    // Yesterday
+    { date:isoDate(-1, 6, 0), duration:3600, type:'focus', title:'Focus Session' },
+    { date:isoDate(-1, 9, 30), duration:1500, type:'focus', title:'Focus Session' },
+    { date:isoDate(-1, 14, 0), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(-1, 16, 30), duration:1500, type:'focus', title:'Focus Session' },
+    // 2 days ago
+    { date:isoDate(-2, 7, 0), duration:1800, type:'focus', title:'Focus Session' },
+    { date:isoDate(-2, 10, 0), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(-2, 15, 0), duration:1500, type:'focus', title:'Focus Session' },
+    // 3 days ago
+    { date:isoDate(-3, 8, 0), duration:3600, type:'focus', title:'Focus Session' },
+    { date:isoDate(-3, 14, 0), duration:1800, type:'focus', title:'Focus Session' },
+    // 4 days ago
+    { date:isoDate(-4, 6, 30), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(-4, 11, 0), duration:1500, type:'focus', title:'Focus Session' },
+    { date:isoDate(-4, 16, 0), duration:1800, type:'focus', title:'Focus Session' },
+    // 5 days ago
+    { date:isoDate(-5, 7, 0), duration:1500, type:'focus', title:'Focus Session' },
+    { date:isoDate(-5, 13, 0), duration:2700, type:'focus', title:'Focus Session' },
+    // 6 days ago
+    { date:isoDate(-6, 9, 0), duration:3600, type:'focus', title:'Focus Session' },
+    { date:isoDate(-6, 15, 0), duration:1500, type:'focus', title:'Focus Session' },
+    // 7 days ago
+    { date:isoDate(-7, 6, 0), duration:1800, type:'focus', title:'Focus Session' },
+    { date:isoDate(-7, 10, 0), duration:2700, type:'focus', title:'Focus Session' },
+    // Older — spread across the last 30 days
+    { date:isoDate(-8, 8, 0), duration:1800, type:'focus', title:'Focus Session' },
+    { date:isoDate(-9, 14, 0), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(-10, 7, 0), duration:3600, type:'focus', title:'Focus Session' },
+    { date:isoDate(-11, 9, 0), duration:1500, type:'focus', title:'Focus Session' },
+    { date:isoDate(-12, 16, 0), duration:1800, type:'focus', title:'Focus Session' },
+    { date:isoDate(-14, 6, 0), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(-15, 11, 0), duration:1500, type:'focus', title:'Focus Session' },
+    { date:isoDate(-17, 8, 0), duration:3600, type:'focus', title:'Focus Session' },
+    { date:isoDate(-19, 7, 0), duration:1800, type:'focus', title:'Focus Session' },
+    { date:isoDate(-21, 14, 0), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(-23, 10, 0), duration:1500, type:'focus', title:'Focus Session' },
+    { date:isoDate(-25, 9, 0), duration:1800, type:'focus', title:'Focus Session' },
+    { date:isoDate(-27, 15, 0), duration:2700, type:'focus', title:'Focus Session' },
+    { date:isoDate(-29, 6, 0), duration:3600, type:'focus', title:'Focus Session' },
+  ];
+  localStorage.setItem('focusSessions', JSON.stringify(sessions));
+  const totalH = (sessions.reduce((a,s)=>a+s.duration,0)/3600).toFixed(1);
+  log('focusSessions', `${sessions.length} sessions (${totalH} total hours)`);
+}
+
+// ═══════════════════════════════════════════════
+//  6. ACTIVITY HEATMAP
+// ═══════════════════════════════════════════════
+function seedActivity() {
+  const act = {};
+  // Build from focusSessions data for consistency
+  const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]');
+  sessions.forEach(s => {
+    const d = new Date(s.date);
+    const dk = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    act[dk] = (act[dk] || 0) + +(s.duration / 3600).toFixed(2);
+  });
+  // Round values
+  Object.keys(act).forEach(k => act[k] = +act[k].toFixed(1));
+  localStorage.setItem('ff_activity', JSON.stringify(act));
+  log('ff_activity', `${Object.keys(act).length} days of activity data`);
+}
+
+// ═══════════════════════════════════════════════
+//  7. ROADMAP
+// ═══════════════════════════════════════════════
+function seedRoadmap() {
+  const roadmap = {
+    icon: '⚡',
+    title: 'Full-Stack Developer',
+    description: 'A complete learning roadmap to become a production-ready full-stack developer, covering frontend, backend, DevOps, and system design.',
+    category: 'Software Engineering',
+    tags: [
+      { label:'Full-Stack', bg:'rgba(200,144,42,0.1)', color:'#c8902a', border:'rgba(200,144,42,0.2)' },
+      { label:'Web Dev', bg:'rgba(52,152,219,0.1)', color:'#3498db', border:'rgba(52,152,219,0.2)' },
+      { label:'2025 Path', bg:'rgba(46,204,113,0.1)', color:'#2ecc71', border:'rgba(46,204,113,0.2)' }
+    ],
+    stats: [
+      { value:'5', label:'Phases', color:'#c8902a' },
+      { value:'18', label:'Skills', color:'#3498db' },
+      { value:'25+', label:'Milestones', color:'#2ecc71' },
+      { value:'6-9mo', label:'Timeline', color:'#e67e22' }
+    ],
+    demandBg: 'rgba(61,186,110,.1)',
+    demandColor: '#3dba6e',
+    demandBorder: 'rgba(61,186,110,.2)',
+    demandEmoji: '🔥',
+    demandLabel: 'Very High Demand',
+    totalTimeline: '6 – 9 months',
+    phases: [
+      {
+        icon:'🎯',
+        name:'Frontend Fundamentals',
+        duration:'4-6 weeks',
+        description:'Master the core building blocks of the web — semantic HTML, modern CSS (Flexbox, Grid, animations), and JavaScript ES6+ fundamentals including async/await, closures, and DOM manipulation.',
+        skills:[
+          {name:'HTML5',type:'core'},{name:'CSS3',type:'core'},{name:'JavaScript',type:'core'},{name:'Responsive Design',type:'secondary'}
+        ],
+        milestones:['Build a portfolio website from scratch','Create 3 interactive JS projects','Pass freeCodeCamp Responsive Design cert'],
+        resources:['MDN Web Docs','JavaScript.info','CSS-Tricks']
+      },
+      {
+        icon:'⚛️',
+        name:'Frontend Framework & State',
+        duration:'5-7 weeks',
+        description:'Learn React.js ecosystem including hooks, context API, React Router, and state management with Redux or Zustand. Build complex SPAs with real-world patterns.',
+        skills:[
+          {name:'React.js',type:'core'},{name:'Next.js',type:'core'},{name:'TypeScript',type:'secondary'},{name:'Tailwind CSS',type:'secondary'}
+        ],
+        milestones:['Build a full dashboard app in React','Deploy a Next.js SSR app to Vercel','Implement auth flow with protected routes'],
+        resources:['React Docs','Next.js Learn','TypeScript Handbook']
+      },
+      {
+        icon:'🔧',
+        name:'Backend & APIs',
+        duration:'6-8 weeks',
+        description:'Build robust server-side applications using Node.js + Express. Design RESTful APIs, integrate databases (PostgreSQL, MongoDB), and implement JWT authentication and middleware patterns.',
+        skills:[
+          {name:'Node.js',type:'core'},{name:'Express',type:'core'},{name:'PostgreSQL',type:'core'},{name:'MongoDB',type:'secondary'},{name:'REST API',type:'core'}
+        ],
+        milestones:['Build a REST API with full CRUD','Implement JWT auth with refresh tokens','Design and normalize a relational database','Write integration tests with Jest'],
+        resources:['Node.js Docs','Prisma ORM','Postman Learning Center']
+      },
+      {
+        icon:'☁️',
+        name:'DevOps & Deployment',
+        duration:'3-4 weeks',
+        description:'Learn containerization with Docker, CI/CD pipelines with GitHub Actions, cloud deployment on AWS/Vercel, and monitoring basics.',
+        skills:[
+          {name:'Docker',type:'core'},{name:'GitHub Actions',type:'secondary'},{name:'AWS',type:'secondary'},{name:'Nginx',type:'secondary'}
+        ],
+        milestones:['Dockerize a full-stack application','Set up CI/CD pipeline for auto-deploy','Deploy to AWS EC2 with custom domain'],
+        resources:['Docker Docs','GitHub Actions Docs','AWS Free Tier']
+      },
+      {
+        icon:'🏗️',
+        name:'System Design & Career Prep',
+        duration:'4-6 weeks',
+        description:'Study system design principles — load balancing, caching, message queues, database scaling. Prepare for technical interviews and build a capstone project.',
+        skills:[
+          {name:'System Design',type:'core'},{name:'Data Structures',type:'core'},{name:'Algorithms',type:'core'},{name:'Microservices',type:'secondary'}
+        ],
+        milestones:['Design a URL shortener system','Complete 100 LeetCode problems','Build and deploy a capstone full-stack project','Get 3 mock interviews done'],
+        resources:['Designing Data-Intensive Applications','NeetCode.io','System Design Primer (GitHub)']
+      }
+    ],
+    skillsMatrix: [
+      { name:'JavaScript / TypeScript', importance:95, color:'#f1c40f', priority:'Critical — master first' },
+      { name:'React.js / Next.js', importance:90, color:'#3498db', priority:'Core framework skill' },
+      { name:'Node.js / Express', importance:88, color:'#2ecc71', priority:'Backend foundation' },
+      { name:'PostgreSQL / SQL', importance:82, color:'#9b59b6', priority:'High — data is everything' },
+      { name:'Git & GitHub', importance:80, color:'#e67e22', priority:'Non-negotiable' },
+      { name:'Docker', importance:70, color:'#1abc9c', priority:'Medium — learn after backend' },
+      { name:'System Design', importance:65, color:'#e74c3c', priority:'Important for senior roles' },
+      { name:'AWS / Cloud', importance:60, color:'#f39c12', priority:'Learn alongside DevOps' }
+    ],
+    salary: [
+      { level:'Junior (0-1 yr)', range:'$45K – $75K', color:'#2ecc71' },
+      { level:'Mid-Level (1-3 yr)', range:'$75K – $120K', color:'#3498db' },
+      { level:'Senior (3-5 yr)', range:'$120K – $180K', color:'#c8902a' },
+      { level:'Staff / Lead (5+ yr)', range:'$170K – $250K+', color:'#e74c3c' }
+    ],
+    salaryNote: 'Based on US market data (2025). Remote roles may vary. Freelance rates typically 20-40% higher.',
+    altPaths: [
+      { icon:'📱', name:'Mobile Developer', desc:'React Native, Flutter, Swift — high demand in app ecosystem' },
+      { icon:'🤖', name:'AI/ML Engineer', desc:'Python, TensorFlow, LLMs — fastest growing field' },
+      { icon:'🔒', name:'Security Engineer', desc:'Ethical hacking, penetration testing — critical & well-paid' },
+      { icon:'☁️', name:'Cloud Architect', desc:'AWS/GCP/Azure — infrastructure at scale' }
+    ],
+    dos: [
+      'Build projects, not just tutorials — hiring managers want proof',
+      'Contribute to open source — it builds credibility fast',
+      'Write about what you learn — blogs & docs compound over time',
+      'Practice DSA consistently — 2 problems a day beats 20 in one sitting',
+      'Network on Twitter/LinkedIn — 80% of jobs come through connections'
+    ],
+    donts: [
+      'Don\'t tutorial-hop — finish one course before starting another',
+      'Don\'t skip fundamentals — React without JS mastery = fragile skills',
+      'Don\'t ignore testing — it separates juniors from mid-levels',
+      'Don\'t compare timelines — everyone learns at their own pace',
+      'Don\'t neglect soft skills — communication matters as much as code'
+    ]
+  };
+  localStorage.setItem('lastRoadmap', JSON.stringify(roadmap));
+  log('lastRoadmap', `"${roadmap.title}" — ${roadmap.phases.length} phases, ${roadmap.skillsMatrix.length} skills`);
+}
+
+// ═══════════════════════════════════════════════
+//  8. POMODORO SETTINGS
+// ═══════════════════════════════════════════════
+function seedPomSettings() {
+  localStorage.setItem('pomSettings', JSON.stringify({
+    focus: 25,
+    shortBreak: 5,
+    longBreak: 15,
+    sessionsPerSet: 4
+  }));
+  log('pomSettings', '25/5/15 — 4 sessions per set');
+}
+
+// ═══════════════════════════════════════════════
+//  MASTER SEED
+// ═══════════════════════════════════════════════
+function seedAll() {
+  logEl.innerHTML = '';
+  statusEl.textContent = 'Seeding data...';
+
+  // Set welcomed flag so dashboard doesn't redirect
+  sessionStorage.setItem('ff_welcomed', 'true');
+
+  seedProfile();
+  seedTasks();
+  seedEvents();
+  seedHabits();
+  seedFocusSessions();
+  seedActivity();
+  seedRoadmap();
+  seedPomSettings();
+
+  statusEl.textContent = '✅ All demo data seeded! Open dashboard.html to see it live.';
+}
+
+function clearAll() {
+  const keys = [
+    'ff_user_name','ff_quote_style','ff_daily_intent','ff_theme','ff_city_config',
+    'tasks','events','habits','focusSessions','ff_activity','lastRoadmap','pomSettings',
+    'ff_weather','ff_n','ff_creed_idx','ff_ai_cache','ff_welcomed'
+  ];
+  keys.forEach(k => localStorage.removeItem(k));
+  sessionStorage.removeItem('ff_welcomed');
+  logEl.innerHTML = '<span class="ok">✓</span> All localStorage keys cleared.<br>';
+  statusEl.textContent = '🗑 All data cleared.';
+}
+</script>
+</body>
+</html>

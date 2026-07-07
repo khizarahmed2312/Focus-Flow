@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script>(function () { const t = localStorage.getItem('ff_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); })();</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>FocusFlow Dashboard</title>
+  <script>
+    // Enforce Welcome Screen per session
+    if (!sessionStorage.getItem('ff_welcomed')) {
+      window.location.href = 'welcome.html';
+    }
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0b09;
+      --sb: #111009;
+      --card: #191610;
+      --card2: #1f1c15;
+      --b1: #2a2518;
+      --b2: #201d14;
+      --gold: #c8902a;
+      --gold-lt: #e8a830;
+      --gold-dk: #7a5010;
+      --text: #ece4d4;
+      --tmid: #9a8a6a;
+      --tdim: #5a5038;
+      --orange: #d46020;
+      --r: 14px;
+      --rs: 10px;
+      --sw: 228px;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f9f7f2;
+      --sb: #f2efe9;
+      --card: #ffffff;
+      --card2: #f2efe9;
+      --b1: #e0dcd3;
+      --b2: #d1ccbf;
+      --gold: #d4a843;
+      --gold-lt: #e8c067;
+      --gold-dk: #8a6a20;
+      --text: #2a2518;
+      --tmid: #7a6a4a;
+      --tdim: #8a8070;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden
+    }
+
+
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sw);
+      flex: 1;
+      padding: 24px 22px;
+      display: flex;
+      gap: 16px;
+      min-height: 100vh
+    }
+
+    .cl {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 13px
+    }
+
+    .cr {
+      width: 286px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px
+    }
+
+    /* HEADER */
+    .h {
+      margin-bottom: 24px;
+    }
+
+    .h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .h1 span.accent {
+      color: transparent;
+      -webkit-text-stroke: 1px var(--gold-dk);
+      position: relative;
+      display: inline-block;
+    }
+
+    .h1 span.accent::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--gold-lt);
+      clip-path: inset(0 100% 0 0);
+      animation: fillIn 1.4s 0.6s cubic-bezier(.77, 0, .18, 1) forwards;
+    }
+
+    @keyframes fillIn {
+      to {
+        clip-path: inset(0 0% 0 0);
+      }
+    }
+
+    .h2 {
+      font-size: 14px;
+      color: var(--tdim);
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px
+    }
+
+    .sc {
+      background: var(--card);
+      border: 1px solid var(--b2);
+      border-radius: var(--r);
+      padding: 17px 17px 13px
+    }
+
+    .si {
+      font-size: 16px;
+      width: 30px;
+      height: 30px;
+      background: rgba(200, 144, 42, .1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 11px
+    }
+
+    .sv {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 3px
+    }
+
+    .sv .u {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold-lt)
+    }
+
+    .sv .uo {
+      color: var(--orange)
+    }
+
+    .sl {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      color: var(--tdim);
+      margin-bottom: 9px
+    }
+
+    .sbar {
+      height: 3px;
+      background: var(--b1);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .sbf {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--gold-dk), var(--gold-lt))
+    }
+
+    /* CARD */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--b2);
+      border-radius: var(--r);
+      padding: 19px 21px
+    }
+
+    .chd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px
+    }
+
+    .ct {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--tdim)
+    }
+
+    .cs {
+      font-size: 11px;
+      color: var(--tdim);
+      opacity: .5;
+      margin-bottom: 13px
+    }
+
+    .wkb {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card2);
+      border: 1px solid var(--b1);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      color: var(--tmid);
+      cursor: pointer
+    }
+
+    .wkb svg {
+      width: 11px;
+      height: 11px
+    }
+
+    /* CHART */
+    .cw {
+      width: 100%;
+      height: 152px
+    }
+
+    #lc {
+      width: 100%;
+      height: 100%
+    }
+
+    /* HEATMAP */
+    .hm-mr {
+      display: flex;
+      gap: 0;
+      margin-bottom: 5px;
+      padding-left: 28px
+    }
+
+    .hm-ml {
+      font-size: 9px;
+      color: var(--tdim);
+      opacity: .5;
+      flex: 1;
+      text-align: left
+    }
+
+    .hm-b {
+      display: flex;
+      gap: 4px
+    }
+
+    .hm-dl-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 24px;
+      margin-top: 1px;
+      flex-shrink: 0
+    }
+
+    .hm-dl {
+      height: 11px;
+      font-size: 8px;
+      color: var(--tdim);
+      opacity: .5;
+      display: flex;
+      align-items: center
+    }
+
+    .hm-g {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 3px;
+      flex: 1
+    }
+
+    .hm-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px
+    }
+
+    .hmc {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: #1c1810;
+      cursor: pointer;
+      transition: transform .15s;
+      position: relative
+    }
+
+    .hmc:hover {
+      transform: scale(1.4);
+      z-index: 10
+    }
+
+    .hmc[data-v="1"] {
+      background: #3a2c0e
+    }
+
+    .hmc[data-v="2"] {
+      background: #664a16
+    }
+
+    .hmc[data-v="3"] {
+      background: #9a6e26
+    }
+
+    .hmc[data-v="4"] {
+      background: #ce9c3c
+    }
+
+    .hmc::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #181410;
+      border: 1px solid var(--b1);
+      color: var(--text);
+      font-size: 9px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity .15s;
+      pointer-events: none;
+      z-index: 30
+    }
+
+    .hmc:hover::after {
+      opacity: 1
+    }
+
+    .hm-leg {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 7px;
+      font-size: 9.5px;
+      color: var(--tdim);
+      justify-content: flex-end
+    }
+
+    .hmlc {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px
+    }
+
+    /* PLAN */
+    .pl {
+      display: flex;
+      flex-direction: column
+    }
+
+    .pi {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--b2)
+    }
+
+    .pi:last-child {
+      border-bottom: none
+    }
+
+    .pck {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid var(--b1);
+      border-radius: 50%;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: border-color .2s
+    }
+
+    .pck:hover {
+      border-color: var(--gold)
+    }
+
+    .pn {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1
+    }
+
+    .ptag {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(200, 144, 42, .12);
+      color: var(--gold-lt);
+      margin-left: 4px;
+      flex-shrink: 0
+    }
+
+    .ptag.fe {
+      background: rgba(80, 160, 255, .1);
+      color: #70b8ff
+    }
+
+    .ptm {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--tdim);
+      margin-left: auto;
+      flex-shrink: 0
+    }
+
+    .ptm svg {
+      width: 11px;
+      height: 11px
+    }
+
+    .pst {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--gold-lt);
+      min-width: 66px;
+      text-align: right;
+      flex-shrink: 0
+    }
+
+    .pst.ns {
+      color: var(--tdim)
+    }
+
+    .padd {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 0 2px;
+      font-size: 12.5px;
+      color: var(--tdim);
+      cursor: pointer;
+      transition: color .2s
+    }
+
+    .padd:hover {
+      color: var(--gold-lt)
+    }
+
+    .padd svg {
+      width: 13px;
+      height: 13px
+    }
+
+    /* TOP 3 PRIORITIES */
+    .p3c {
+      background: var(--card);
+      border: 1px solid var(--b2);
+      border-radius: var(--r);
+      padding: 19px
+    }
+
+    .p3l {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--tdim);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .p3l span {
+      font-size: 13px
+    }
+
+    .p3-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .p3-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--card2);
+      border: 1px solid var(--b2);
+      border-radius: var(--rs);
+      cursor: pointer;
+      transition: border-color .2s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .p3-item:hover {
+      border-color: var(--gold-dk)
+    }
+
+    .p3-item.done {
+      opacity: .5
+    }
+
+    .p3-item.done .p3-title {
+      text-decoration: line-through;
+      color: var(--tdim)
+    }
+
+    .p3-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    .p3-num.n1 {
+      background: rgba(200, 144, 42, .18);
+      color: var(--gold-lt)
+    }
+
+    .p3-num.n2 {
+      background: rgba(200, 144, 42, .1);
+      color: var(--gold)
+    }
+
+    .p3-num.n3 {
+      background: rgba(200, 144, 42, .06);
+      color: var(--gold-dk)
+    }
+
+    .p3-body {
+      flex: 1;
+      min-width: 0
+    }
+
+    .p3-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 4px
+    }
+
+    .p3-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .p3-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(200, 144, 42, .12);
+      color: var(--gold-lt)
+    }
+
+    .p3-tag.fe {
+      background: rgba(80, 160, 255, .1);
+      color: #70b8ff
+    }
+
+    .p3-time {
+      font-size: 10.5px;
+      color: var(--tdim);
+      display: flex;
+      align-items: center;
+      gap: 3px
+    }
+
+    .p3-time svg {
+      width: 10px;
+      height: 10px
+    }
+
+    .p3-chk {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--b1);
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 3px;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .p3-chk:hover {
+      border-color: var(--gold)
+    }
+
+    .p3-chk.ticked {
+      background: var(--gold);
+      border-color: var(--gold)
+    }
+
+    .p3-chk.ticked::after {
+      content: "✓";
+      font-size: 10px;
+      color: #180e00;
+      font-weight: 800
+    }
+
+    .p3-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      border-radius: 2px 0 0 2px
+    }
+
+    .p3-bar.b1 {
+      background: linear-gradient(180deg, var(--gold-lt), var(--gold))
+    }
+
+    .p3-bar.b2 {
+      background: linear-gradient(180deg, var(--gold), var(--gold-dk))
+    }
+
+    .p3-bar.b3 {
+      background: var(--gold-dk)
+    }
+
+    .p3-progress {
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px solid var(--b2)
+    }
+
+    .p3-prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px
+    }
+
+    .p3-prog-lbl {
+      font-size: 10.5px;
+      color: var(--tdim)
+    }
+
+    .p3-prog-val {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--gold-lt)
+    }
+
+    .p3-prog-bar {
+      height: 4px;
+      background: var(--b1);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .p3-prog-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--gold-dk), var(--gold-lt));
+      transition: width .5s ease
+    }
+
+    /* AI TIP */
+    .atc {
+      background: var(--card);
+      border: 1px solid var(--b2);
+      border-radius: var(--r);
+      padding: 16px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      overflow: hidden
+    }
+
+    .atb {
+      flex: 1
+    }
+
+    .atl {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gold-lt);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .atl svg {
+      width: 11px;
+      height: 11px
+    }
+
+    .ath {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 4px
+    }
+
+    .ats {
+      font-size: 11.5px;
+      color: var(--tdim);
+      line-height: 1.4
+    }
+
+    .ati {
+      width: 70px;
+      height: 70px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      overflow: hidden
+    }
+
+    .ati svg {
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    /* CREED */
+    .crc {
+      background: var(--card);
+      border: 1px solid var(--b2);
+      border-radius: var(--r);
+      padding: 16px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      overflow: hidden
+    }
+
+    .crb {
+      flex: 1
+    }
+
+    .crl {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--tdim);
+      margin-bottom: 7px
+    }
+
+    .crqs {
+      font-size: 17px;
+      color: var(--gold-dk);
+      line-height: 1;
+      margin-right: 3px
+    }
+
+    .crq {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5
+    }
+
+    .cri {
+      width: 70px;
+      height: 70px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      overflow: hidden
+    }
+
+    .cri svg {
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    /* WEATHER */
+    .wc {
+      background: var(--card);
+      border: 1px solid var(--b2);
+      border-radius: var(--r);
+      padding: 18px
+    }
+
+    .wct {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--tdim);
+      margin-bottom: 13px
+    }
+
+    .wcm {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 13px
+    }
+
+    .wcei {
+      font-size: 44px;
+      line-height: 1
+    }
+
+    .wct2 {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      letter-spacing: -1px
+    }
+
+    .wct2 span {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--tmid)
+    }
+
+    .wcd {
+      font-size: 11.5px;
+      color: var(--tmid);
+      margin-top: 3px;
+      text-transform: capitalize
+    }
+
+    .wcl {
+      font-size: 10px;
+      color: var(--tdim);
+      margin-top: 2px
+    }
+
+    .wcg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px
+    }
+
+    .wcs {
+      background: var(--card2);
+      border: 1px solid var(--b2);
+      border-radius: var(--rs);
+      padding: 8px 11px
+    }
+
+    .wcsl {
+      font-size: 9.5px;
+      color: var(--tdim);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      margin-bottom: 2px
+    }
+
+    .wcsv {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    /* NOTE */
+    .nc {
+      background: var(--card);
+      border: 1px solid var(--b2);
+      border-radius: var(--r);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color .2s
+    }
+
+    .nc:focus-within {
+      border-color: var(--gold-dk)
+    }
+
+    .nhd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .nt {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--tdim)
+    }
+
+    .nsv {
+      font-size: 10px;
+      color: var(--gold-lt);
+      opacity: 0;
+      transition: opacity .3s
+    }
+
+    .nsv.on {
+      opacity: 1
+    }
+
+    .nta {
+      background: var(--card2);
+      border: 1px solid var(--b2);
+      border-radius: var(--rs);
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.6;
+      resize: none;
+      min-height: 85px;
+      outline: none;
+      transition: border-color .2s;
+      caret-color: var(--gold)
+    }
+
+    .nta::placeholder {
+      color: var(--tdim);
+      opacity: .4
+    }
+
+    .nta:focus {
+      border-color: var(--gold-dk)
+    }
+
+    .nft {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .nc2 {
+      font-size: 10px;
+      color: var(--tdim)
+    }
+
+    .nclr {
+      font-size: 11px;
+      color: var(--tdim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: color .2s;
+      padding: 0
+    }
+
+    .nclr:hover {
+      color: var(--gold-lt)
+    }
+
+    /* ANIM */
+    @keyframes fu {
+      from {
+        opacity: 0;
+        transform: translateY(9px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .cl>* {
+      animation: fu .4s ease both
+    }
+
+    .cl>*:nth-child(1) {
+      animation-delay: .03s
+    }
+
+    .cl>*:nth-child(2) {
+      animation-delay: .07s
+    }
+
+    .cl>*:nth-child(3) {
+      animation-delay: .11s
+    }
+
+    .cl>*:nth-child(4) {
+      animation-delay: .15s
+    }
+
+    .cl>*:nth-child(5) {
+      animation-delay: .19s
+    }
+
+    .cr>* {
+      animation: fu .4s ease both
+    }
+
+    .cr>*:nth-child(1) {
+      animation-delay: .07s
+    }
+
+    .cr>*:nth-child(2) {
+      animation-delay: .14s
+    }
+
+    .cr>*:nth-child(3) {
+      animation-delay: .21s
+    }
+
+    .cr>*:nth-child(4) {
+      animation-delay: .28s
+    }
+
+    @media (max-width: 768px) {
+      .main {
+        margin-left: 0;
+        padding-top: 84px;
+        flex-direction: column;
+        height: auto;
+        overflow-y: visible;
+      }
+
+      .cl {
+        width: 100%;
+      }
+
+      .cr {
+        width: 100%;
+        flex-shrink: 1;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="sidebar"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="cl">
+
+      <!-- HEADER -->
+      <div class="h">
+        <div>
+          <h1 class="h1">Good <span id="timeOfDay">Morning</span>, <span id="userName">User</span>.</h1>
+          <div class="h2" id="dailyIntentDisplay">Ready to crush your goals today?</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="sc">
+          <div class="si">✅</div>
+          <div class="sv">0<span class="u"> / 0</span></div>
+          <div class="sl">Tasks Done Today</div>
+          <div class="sbar">
+            <div class="sbf" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="sc">
+          <div class="si">🕐</div>
+          <div class="sv" id="sh">0.0<span class="u">h</span></div>
+          <div class="sl">Focus Hours This Week</div>
+          <div class="sbar">
+            <div class="sbf" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="sc">
+          <div class="si">🔥</div>
+          <div class="sv">0<span class="u uo"> days</span></div>
+          <div class="sl">Active Streak</div>
+          <div class="sbar">
+            <div class="sbf" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="sc">
+          <div class="si">🎯</div>
+          <div class="sv">0<span class="u"> %</span></div>
+          <div class="sl">Goal Progress</div>
+          <div class="sbar">
+            <div class="sbf" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chd">
+          <div>
+            <div class="ct">Focus Flow</div>
+            <div class="cs">This week • Mon – Sun</div>
+          </div>
+          <div class="wkb">Week<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg></div>
+        </div>
+        <div class="cw">
+          <svg id="lc" viewBox="0 0 650 152" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="AG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c8902a" stop-opacity=".28" />
+                <stop offset="100%" stop-color="#c8902a" stop-opacity="0" />
+              </linearGradient>
+              <filter id="GF">
+                <feGaussianBlur stdDeviation="2.5" result="b" />
+                <feMerge>
+                  <feMergeNode in="b" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <line x1="40" y1="16" x2="630" y2="16" stroke="#28220e" stroke-width="1" />
+            <line x1="40" y1="50" x2="630" y2="50" stroke="#28220e" stroke-width="1" />
+            <line x1="40" y1="84" x2="630" y2="84" stroke="#28220e" stroke-width="1" />
+            <line x1="40" y1="118" x2="630" y2="118" stroke="#28220e" stroke-width="1" />
+            <path id="ca" fill="url(#AG)" />
+            <path id="cl2" fill="none" stroke="#c8902a" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" filter="url(#GF)" />
+            <g id="cp"></g>
+            <text x="82" y="148" text-anchor="middle" font-size="11" fill="#5a4c36" font-family="Inter">Mon</text>
+            <text x="178" y="148" text-anchor="middle" font-size="11" fill="#5a4c36" font-family="Inter">Tue</text>
+            <text x="274" y="148" text-anchor="middle" font-size="11" fill="#5a4c36" font-family="Inter">Wed</text>
+            <text x="370" y="148" text-anchor="middle" font-size="11" fill="#5a4c36" font-family="Inter">Thu</text>
+            <text x="466" y="148" text-anchor="middle" font-size="11" fill="#5a4c36" font-family="Inter">Fri</text>
+            <text x="545" y="148" text-anchor="middle" font-size="11" fill="#c8902a" font-family="Inter"
+              font-weight="700">Sat</text>
+            <text x="618" y="148" text-anchor="middle" font-size="11" fill="#5a4c36" font-family="Inter">Sun</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chd" style="margin-bottom:9px">
+          <div>
+            <div class="ct">Activity Heatmap</div>
+            <div class="cs" style="margin-bottom:0">Past 13 weeks</div>
+          </div>
+        </div>
+        <div class="hm-mr" id="hmr"></div>
+        <div class="hm-b">
+          <div class="hm-dl-wrap" id="hmdl"></div>
+          <div class="hm-g" id="hmg"></div>
+        </div>
+        <div class="hm-leg">Less
+          <div class="hmlc" style="background:#1c1810"></div>
+          <div class="hmlc" style="background:#3a2c0e"></div>
+          <div class="hmlc" style="background:#664a16"></div>
+          <div class="hmlc" style="background:#9a6e26"></div>
+          <div class="hmlc" style="background:#ce9c3c"></div>
+          More
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chd" style="margin-bottom:5px">
+          <div class="ct" style="display:flex;align-items:center;gap:6px"><span style="font-size:13px">🗂️</span>Today's
+            Plan</div>
+        </div>
+        <div class="pl" id="plan-list"></div>
+        <div class="padd" id="add-plan-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>Add new task</div>
+      </div>
+    </div>
+
+    <div class="cr">
+
+      <div class="p3c">
+        <div class="p3l"><span>🎯</span> Top 3 Priorities</div>
+        <div class="p3-list" id="p3-list"></div>
+        <div class="p3-progress">
+          <div class="p3-prog-top"><span class="p3-prog-lbl">Today's completion</span><span class="p3-prog-val"
+              id="p3-pct">0%</span></div>
+          <div class="p3-prog-bar">
+            <div class="p3-prog-fill" id="p3-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="atc">
+        <div class="atb">
+          <div class="atl"><svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L9.5 9.5H2l6 4.5L5.5 21 12 16.5 18.5 21 16 14l6-4.5H14.5L12 2z" />
+            </svg>AI Focus Tip</div>
+          <div class="ath" id="ai-tip-title">You're building great momentum!</div>
+          <div class="ats" id="ai-tip-body">Consistency is the key to mastery.</div>
+        </div>
+        <div class="ati">
+          <svg viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="LG1" cx="50%" cy="52%" r="48%">
+                <stop offset="0%" stop-color="#d49020" stop-opacity=".55" />
+                <stop offset="100%" stop-color="#d49020" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="70" height="70" fill="#130f08" />
+            <rect width="70" height="70" fill="url(#LG1)" />
+            <ellipse cx="35" cy="62" rx="24" ry="7" fill="#1c1610" />
+            <ellipse cx="18" cy="64" rx="11" ry="5" fill="#181410" />
+            <ellipse cx="52" cy="63" rx="13" ry="5" fill="#181410" />
+            <rect x="33" y="10" width="4" height="18" fill="#7a5010" rx="1.5" />
+            <path d="M35 10 Q35 4 31 4 Q27 4 27 8" fill="none" stroke="#6a4010" stroke-width="2.5"
+              stroke-linecap="round" />
+            <rect x="24" y="26" width="22" height="5" rx="2" fill="#b07c20" />
+            <rect x="25" y="31" width="20" height="22" rx="3" fill="#c8902a" />
+            <rect x="28" y="34" width="14" height="15" rx="2.5" fill="#fad060" opacity=".9" />
+            <rect x="28" y="34" width="14" height="15" rx="2.5" fill="url(#LG1)" opacity=".6" />
+            <rect x="34" y="31" width="2" height="22" fill="#8a5814" opacity=".45" />
+            <rect x="24" y="53" width="22" height="5" rx="2" fill="#b07c20" />
+            <circle cx="35" cy="43" r="20" fill="#d49020" opacity=".05" />
+            <circle cx="35" cy="43" r="12" fill="#d49020" opacity=".07" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="crc">
+        <div class="crb">
+          <div class="crl"><span class="crqs">"</span> Builder's Creed</div>
+          <div class="crq" id="CQ">Small progress is still progress. Ship it.</div>
+        </div>
+        <div class="cri">
+          <svg viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="MG1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#16120c" />
+                <stop offset="100%" stop-color="#0a0806" />
+              </linearGradient>
+            </defs>
+            <rect width="70" height="70" fill="url(#MG1)" />
+            <circle cx="8" cy="9" r=".8" fill="#c8a050" opacity=".6" />
+            <circle cx="22" cy="5" r=".7" fill="#c8a050" opacity=".5" />
+            <circle cx="52" cy="10" r=".8" fill="#c8a050" opacity=".4" />
+            <circle cx="62" cy="20" r=".7" fill="#c8a050" opacity=".5" />
+            <circle cx="40" cy="7" r=".6" fill="#c8a050" opacity=".35" />
+            <path d="M0,70 L0,44 L16,28 L34,40 L52,22 L70,34 L70,70Z" fill="#1e1a12" opacity=".7" />
+            <path d="M0,70 L0,54 L20,40 L35,30 L50,42 L70,50 L70,70Z" fill="#161210" />
+            <line x1="35" y1="30" x2="35" y2="10" stroke="#8a6018" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M35,10 L57,16 L35,22Z" fill="#c8902a" />
+            <path d="M35,10 L57,16 L48,13Z" fill="#eaa830" opacity=".45" />
+            <ellipse cx="35" cy="70" rx="35" ry="5" fill="#0a0806" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="wc">
+        <div class="wct" id="wct-label">☁️ &nbsp;Weather · --</div>
+        <div class="wcm">
+          <div class="wcei" id="WI">⏳</div>
+          <div>
+            <div class="wct2" id="WT">--<span>°C</span></div>
+            <div class="wcd" id="WD">Fetching…</div>
+            <div class="wcl" id="wcl-loc">--, --</div>
+          </div>
+        </div>
+        <div class="wcg">
+          <div class="wcs">
+            <div class="wcsl">Humidity</div>
+            <div class="wcsv" id="WH">--%</div>
+          </div>
+          <div class="wcs">
+            <div class="wcsl">Wind</div>
+            <div class="wcsv" id="WW">-- km/h</div>
+          </div>
+          <div class="wcs">
+            <div class="wcsl">Feels Like</div>
+            <div class="wcsv" id="WF">--°C</div>
+          </div>
+          <div class="wcs">
+            <div class="wcsl">UV Index</div>
+            <div class="wcsv" id="WU">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nc">
+        <div class="nhd">
+          <div class="nt">✏️ &nbsp;Quick Note</div>
+          <div class="nsv" id="NSV">Saved ✓</div>
+        </div>
+        <textarea class="nta" id="NTA" placeholder="Jot something down… ideas, reminders, thoughts."
+          maxlength="400"></textarea>
+        <div class="nft">
+          <div class="nc2"><span id="NCC">0</span> / 400</div><button class="nclr" onclick="clearNote()">Clear</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+  <script src="javascript/jquery-3.7.1.js"></script>
+  <script>
+    document.documentElement.classList.add('page-init');
+    $(function () {
+      $("#sidebar").load("sidebar.html", function () {
+        setTimeout(function () {
+          document.documentElement.classList.add('page-ready');
+          document.documentElement.classList.remove('page-init');
+        }, 20);
+        const current = window.location.pathname.split('/').pop();
+        $("#sidebar .ni").each(function () {
+          if ($(this).attr('href') === current) $(this).addClass('on');
+          else $(this).removeClass('on');
+        });
+      });
+    });
+  </script>
+  <script>
+    /* =====================================================================
+       FOCUSFLOW DASHBOARD — 100% LIVE VIA LOCALSTORAGE (ZERO HARDCODED DATA)
+       ===================================================================== */
+
+    /* ---- UTILITY ---- */
+    function dateKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function getMonday(d) { const dt = new Date(d); const day = dt.getDay(); const diff = dt.getDate() - day + (day === 0 ? -6 : 1); dt.setDate(diff); dt.setHours(0, 0, 0, 0); return dt; }
+    function todayKey() { return dateKey(new Date()); }
+    function getUserName() { return localStorage.getItem('ff_user_name') || 'User'; }
+    function getCityConfig() {
+      try { return JSON.parse(localStorage.getItem('ff_city_config')) || { name: 'Karachi', country: 'PK', lat: 24.86, lon: 67.01 }; }
+      catch (e) { return { name: 'Karachi', country: 'PK', lat: 24.86, lon: 67.01 }; }
+    }
+    function escHtml(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+    /* ---- QUOTES (display-only, not data) ---- */
+    const MOTIV_QUOTES = [
+      "The secret of getting ahead is getting started.",
+      "Small progress is still progress.",
+      "Focus beats talent when talent doesn't focus.",
+      "Stay consistent. Great things take time.",
+      "Discipline creates freedom.",
+      "Your future self will thank you.",
+      "Keep going. You're building momentum.",
+      "Done is better than perfect.",
+      "One session at a time.",
+      "Ship early, iterate often.",
+      "The best time to start was yesterday. The next best time is now.",
+      "Clarity comes from action, not thought.",
+      "Build what matters. Ignore the rest."
+    ];
+    const CREED_QUOTES = [
+      "Small progress is still progress. Ship it.",
+      "Build in silence. Let results make the noise.",
+      "Finished is better than perfect.",
+      "One brick at a time builds the tower.",
+      "Code. Ship. Learn. Repeat.",
+      "The compound effect of daily effort is unstoppable.",
+      "Great software is built by people who refuse to quit.",
+      "Today's struggle is tomorrow's strength.",
+      "Momentum is earned one commit at a time.",
+      "Stay hungry. Stay building."
+    ];
+    const AI_TIPS = [
+      { title: "You're building great momentum!", body: "Consistency is the key to mastery." },
+      { title: "Try the 2-minute rule", body: "If a task takes less than 2 minutes, do it now." },
+      { title: "Deep work = deep results", body: "Block 90 min of uninterrupted focus for complex tasks." },
+      { title: "Batch similar tasks together", body: "Context switching costs 23 minutes per switch." },
+      { title: "Review your priorities first", body: "Spend 5 min planning to save hours of wasted effort." },
+      { title: "Take strategic breaks", body: "A 5-min walk boosts creativity by 60%." },
+      { title: "Protect your peak hours", body: "Schedule your hardest tasks when energy is highest." },
+      { title: "Ship something today", body: "Even a small deploy builds confidence and momentum." },
+      { title: "Celebrate small wins", body: "Recognizing progress fuels more progress." }
+    ];
+
+    /* ==========================
+       1. DATE & GREETING — LIVE
+    ========================== */
+    function updateGreeting() {
+      const h = new Date().getHours();
+      let tod = "Morning";
+      if (h >= 12 && h < 17) tod = "Afternoon";
+      else if (h >= 17) tod = "Evening";
+      document.getElementById("timeOfDay").textContent = tod;
+
+      const name = localStorage.getItem("ff_user_name") || "User";
+      const un = document.getElementById("userName");
+      un.textContent = name;
+      un.setAttribute("data-text", name);
+      un.className = "accent";
+
+      const intent = localStorage.getItem("ff_daily_intent");
+      if (intent) {
+        document.getElementById("dailyIntentDisplay").innerHTML = `Today's Focus: <span style="color:var(--gold);font-weight:600;">${intent}</span>`;
+      }
+    }
+    updateGreeting();
+    setInterval(updateGreeting, 60000);
+
+    /* ==========================
+       2. ACTIVITY — localStorage "ff_activity" → { "2026-06-18": 3.5, ... }
+    ========================== */
+    function getActivity() { return JSON.parse(localStorage.getItem("ff_activity") || "{}"); }
+    function setActivity(obj) { localStorage.setItem("ff_activity", JSON.stringify(obj)); }
+
+    function syncActivityFromSessions() {
+      const sessions = JSON.parse(localStorage.getItem("focusSessions") || "[]");
+      const act = getActivity();
+      const recalc = {};
+      sessions.forEach(s => {
+        let d; try { d = new Date(s.date); } catch (e) { return; }
+        if (isNaN(d.getTime())) return;
+        const key = dateKey(d);
+        if (!recalc[key]) recalc[key] = 0;
+        recalc[key] += (s.duration || 1500) / 3600;
+      });
+      Object.keys(act).forEach(k => {
+        if (!recalc[k]) recalc[k] = act[k];
+        else recalc[k] = Math.max(recalc[k], act[k]);
+      });
+      setActivity(recalc);
+      return recalc;
+    }
+
+    /* ==========================
+       3. PLAN — Pulled from Master Tasks (topPriority = true)
+    ========================== */
+    function getPlan() {
+      const tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      return tasks.filter(t => t.topPriority);
+    }
+    function savePlan(planItems) {
+      const tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      // Update tasks that are in the planItems
+      planItems.forEach(pi => {
+        const idx = tasks.findIndex(t => t.id === pi.id);
+        if (idx !== -1) tasks[idx] = pi;
+        else tasks.unshift(pi);
+      });
+      // Also remove topPriority from tasks that were deleted from the plan view
+      tasks.forEach(t => {
+        if (t.topPriority && !planItems.some(pi => pi.id === t.id)) t.topPriority = false;
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    /* ==========================
+       4. STREAK — computed live from activity data
+    ========================== */
+    function recalcStreak() {
+      const act = getActivity();
+      const habits = JSON.parse(localStorage.getItem("habits") || "[]");
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+
+      function isActive(dt) {
+        const dk = dateKey(dt);
+        if (act[dk] && act[dk] > 0) return true;
+        if (habits.some(h => h.completedDates && h.completedDates.includes(dk))) return true;
+        return false;
+      }
+
+      let streak = 0, d = new Date(today);
+      const todayActive = isActive(d);
+
+      if (!todayActive) d.setDate(d.getDate() - 1);
+      for (let i = 0; i < 365; i++) {
+        if (isActive(d)) { streak++; d.setDate(d.getDate() - 1); }
+        else break;
+      }
+      return streak;
+    }
+
+    /* ==========================
+       5. STAT CARDS — LIVE from localStorage
+    ========================== */
+    function updateStatCards() {
+      const tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      const plan = getPlan();
+      const act = syncActivityFromSessions();
+      const donePlan = plan.filter(p => p.done).length;
+      const doneTasks = tasks.filter(t => t.done).length;
+      const totalDone = donePlan + doneTasks;
+      const totalAll = plan.length + tasks.length || 1;
+      const statCards = document.querySelectorAll(".sc");
+
+      if (statCards[0]) {
+        statCards[0].querySelector(".sv").innerHTML = `${totalDone}<span class="u"> / ${plan.length + tasks.length}</span>`;
+        statCards[0].querySelector(".sbf").style.width = Math.round((totalDone / totalAll) * 100) + "%";
+      }
+
+      const monday = getMonday(new Date());
+      let weekHours = 0;
+      for (let i = 0; i < 7; i++) { const d = new Date(monday); d.setDate(d.getDate() + i); if (act[dateKey(d)]) weekHours += act[dateKey(d)]; }
+      const shEl = document.getElementById("sh");
+      if (shEl) shEl.innerHTML = weekHours.toFixed(1) + '<span class="u">h</span>';
+      if (statCards[1]) statCards[1].querySelector(".sbf").style.width = Math.min(100, Math.round((weekHours / 40) * 100)) + "%";
+
+      const streak = recalcStreak();
+      if (statCards[2]) {
+        statCards[2].querySelector(".sv").innerHTML = `${streak}<span class="u uo"> days</span>`;
+        statCards[2].querySelector(".sbf").style.width = Math.min(100, Math.round((streak / 30) * 100)) + "%";
+      }
+
+      /* Goal Progress: aggregate of Tasks done + Habits completed today */
+      const habits = JSON.parse(localStorage.getItem("habits") || "[]");
+      const todayKeyStr = dateKey(new Date());
+      const habitsDoneToday = habits.filter(h => h.completedDates && h.completedDates.includes(todayKeyStr)).length;
+
+      const totalItems = tasks.length + habits.length;
+      const totalDoneItems = tasks.filter(t => t.done).length + habitsDoneToday;
+      let goalPct = totalItems > 0 ? Math.round((totalDoneItems / totalItems) * 100) : 0;
+
+      if (statCards[3]) {
+        statCards[3].querySelector(".sv").innerHTML = `${goalPct}<span class="u"> %</span>`;
+        statCards[3].querySelector(".sbf").style.width = goalPct + "%";
+      }
+    }
+
+    /* ==========================
+       6. CHART — LIVE SVG from activity data
+    ========================== */
+    const XS = [82, 178, 274, 370, 466, 545, 618];
+    function renderChart() {
+      const act = getActivity();
+      const monday = getMonday(new Date());
+      const today = new Date();
+      const todayIdx = today.getDay() === 0 ? 6 : today.getDay() - 1;
+
+      const WD2 = [];
+      for (let i = 0; i < 7; i++) { const d = new Date(monday); d.setDate(d.getDate() + i); WD2.push({ h: Math.round((act[dateKey(d)] || 0) * 10) / 10 }); }
+
+      const cp = document.getElementById("cp"); cp.innerHTML = "";
+      const svgEl = document.getElementById("lc");
+      svgEl.querySelectorAll("text").forEach((t, i) => {
+        if (i < 7) { t.setAttribute("fill", i === todayIdx ? "#c8902a" : "#5a4c36"); t.setAttribute("font-weight", i === todayIdx ? "700" : "400"); }
+      });
+
+      const allZero = WD2.every(d => d.h === 0);
+      const maxH = allZero ? 1 : Math.max(...WD2.map(d => d.h));
+      const top = 18, bot = 130, getY = h => bot - ((h / (maxH + .6)) * (bot - top));
+      const pts = WD2.map((d, i) => ({ x: XS[i], y: getY(d.h), h: d.h }));
+
+      function crv(p) { let s = `M ${p[0].x},${p[0].y}`; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], c1 = a.x + (b.x - a.x) * .45, c2 = b.x - (b.x - a.x) * .45; s += ` C ${c1},${a.y} ${c2},${b.y} ${b.x},${b.y}` } return s }
+      const L = crv(pts);
+      document.getElementById("cl2").setAttribute("d", L);
+      document.getElementById("ca").setAttribute("d", L + ` L ${pts[pts.length - 1].x},${bot} L ${pts[0].x},${bot} Z`);
+
+      const S = "http://www.w3.org/2000/svg";
+      pts.forEach((p, i) => {
+        const isToday = i === todayIdx;
+        const t = document.createElementNS(S, "text");
+        t.setAttribute("x", p.x); t.setAttribute("y", p.y - 12); t.setAttribute("text-anchor", "middle");
+        t.setAttribute("font-size", "10"); t.setAttribute("fill", isToday ? "#c8902a" : "#7a6040");
+        t.setAttribute("font-family", "Inter"); t.setAttribute("font-weight", isToday ? "700" : "500");
+        t.textContent = p.h + "h"; cp.appendChild(t);
+        if (isToday) {
+          const gl = document.createElementNS(S, "circle");
+          gl.setAttribute("cx", p.x); gl.setAttribute("cy", p.y); gl.setAttribute("r", "9");
+          gl.setAttribute("fill", "none"); gl.setAttribute("stroke", "rgba(200,144,42,.2)"); gl.setAttribute("stroke-width", "2");
+          cp.appendChild(gl);
+        }
+        const c = document.createElementNS(S, "circle");
+        c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", isToday ? "5" : "4");
+        c.setAttribute("fill", isToday ? "#c8902a" : "#191510"); c.setAttribute("stroke", isToday ? "#eaa830" : "#7a5010"); c.setAttribute("stroke-width", "2");
+        cp.appendChild(c);
+      });
+    }
+
+    /* ==========================
+       7. HEATMAP — LIVE from activity data
+    ========================== */
+    const DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function renderHeatmap() {
+      const act = getActivity();
+      const g = document.getElementById("hmg"), mr = document.getElementById("hmr"), dl = document.getElementById("hmdl");
+      g.innerHTML = ""; mr.innerHTML = ""; dl.innerHTML = "";
+      DN.forEach((n, i) => { const e = document.createElement("div"); e.className = "hm-dl"; e.textContent = i % 2 === 0 ? n : ""; dl.appendChild(e); });
+      const today = new Date(), start = new Date(today);
+      start.setDate(start.getDate() - 13 * 7 + 1);
+      const dow = start.getDay(); start.setDate(start.getDate() + (dow === 0 ? -6 : 1 - dow));
+      let lm = -1;
+      for (let w = 0; w < 13; w++) {
+        const me = document.createElement("div"); me.className = "hm-ml";
+        const wd = new Date(start); wd.setDate(start.getDate() + w * 7);
+        const m = wd.getMonth(); if (m !== lm) { me.textContent = MN[m]; lm = m; } mr.appendChild(me);
+        const col = document.createElement("div"); col.className = "hm-col";
+        for (let d = 0; d < 7; d++) {
+          const cd = new Date(start); cd.setDate(start.getDate() + w * 7 + d);
+          const fut = cd > today;
+          const key = dateKey(cd);
+          const hrs = act[key] || 0;
+          let v = 0;
+          if (!fut) { if (hrs <= 0) v = 0; else if (hrs < 1) v = 1; else if (hrs < 2) v = 2; else if (hrs < 4) v = 3; else v = 4; }
+          const cell = document.createElement("div"); cell.className = "hmc"; cell.setAttribute("data-v", v);
+          cell.setAttribute("data-tip", `${cd.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · ${hrs.toFixed(1)}h`);
+          col.appendChild(cell);
+        }
+        g.appendChild(col);
+      }
+    }
+
+    /* ==========================
+       8. PLAN — LIVE CRUD (creates real data in localStorage)
+    ========================== */
+    function renderPlan() {
+      const plan = getPlan();
+      const list = document.getElementById("plan-list");
+      list.innerHTML = "";
+      if (plan.length === 0) {
+        list.innerHTML = '<div style="padding:18px 0;text-align:center;color:var(--tdim);font-size:12.5px;opacity:.6">No top priority tasks yet. Star tasks in the Tasks app or add here!</div>';
+        return;
+      }
+      plan.forEach((item, idx) => {
+        const div = document.createElement("div"); div.className = "pi";
+        const ck = item.done ? 'background:var(--gold);border-color:var(--gold)' : '';
+        const ns = item.done ? 'text-decoration:line-through;color:var(--tdim)' : '';
+        div.innerHTML = `
+      <div class="pck" onclick="togglePlan('${item.id}')" style="${ck}">${item.done ? '<span style="font-size:9px;color:#0c0b09">✓</span>' : ''}</div>
+      <span class="pn" style="${ns}">${escHtml(item.title)}</span>
+      <span class="ptag ${item.category === 'cat-frontend' || item.category === 'cat-design' ? 'fe' : ''}">${escHtml(item.category ? item.category.replace('cat-', '') : 'task')}</span>
+      <div class="ptm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${escHtml(item.time || '1h')}</div>
+      <div class="pst ${item.done ? '' : 'ns'}">${item.done ? 'Done' : 'Pending'}</div>
+      <div onclick="deletePlan('${item.id}')" style="cursor:pointer;color:var(--tdim);font-size:13px;padding:2px 5px;margin-left:4px;opacity:0.35;transition:opacity .2s;line-height:1" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.35">✕</div>
+    `;
+        list.appendChild(div);
+      });
+    }
+
+    function togglePlan(id) {
+      const plan = getPlan();
+      const idx = plan.findIndex(p => p.id == id);
+      if (idx === -1) return;
+
+      plan[idx].done = !plan[idx].done;
+      savePlan(plan);
+      renderPlan();
+      if (typeof renderP3 === 'function') renderP3();
+      if (typeof updateStatCards === 'function') updateStatCards();
+    }
+
+    function deletePlan(id) {
+      const plan = getPlan();
+      const idx = plan.findIndex(p => p.id == id);
+      if (idx !== -1) {
+        plan.splice(idx, 1);
+        savePlan(plan);
+        renderPlan();
+        if (typeof renderP3 === 'function') renderP3();
+        if (typeof updateStatCards === 'function') updateStatCards();
+      }
+    }
+
+    /* Add Plan Modal */
+    document.getElementById("add-plan-btn").addEventListener("click", function () {
+      showAddPlanModal();
+    });
+
+    function showAddPlanModal() {
+      const old = document.getElementById("plan-modal");
+      if (old) old.remove();
+
+      const modal = document.createElement("div");
+      modal.id = "plan-modal";
+      modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)";
+      modal.innerHTML = `
+    <div style="background:var(--card);border:1px solid var(--b1);border-radius:var(--r);padding:24px 22px;width:380px;max-width:90vw;animation:fu .25s ease;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tdim);margin-bottom:16px;display:flex;align-items:center;gap:6px"><span style="font-size:13px">➕</span> Add New Task</div>
+      <input id="pm-title" type="text" placeholder="Task title…" style="width:100%;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:10px 13px;color:var(--text);font-family:Inter,sans-serif;font-size:13px;outline:none;margin-bottom:10px;caret-color:var(--gold);transition:border-color .2s" onfocus="this.style.borderColor='var(--gold-dk)'" onblur="this.style.borderColor='var(--b2)'" />
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <select id="pm-tag" style="flex:1;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:8px 10px;color:var(--text);font-family:Inter,sans-serif;font-size:12px;outline:none;cursor:pointer">
+          <option value="Backend">Backend</option>
+          <option value="Frontend">Frontend</option>
+          <option value="Design">Design</option>
+          <option value="DevOps">DevOps</option>
+          <option value="Research">Research</option>
+          <option value="Personal">Personal</option>
+        </select>
+        <input id="pm-time" type="text" placeholder="e.g. 1h 30m" value="1h" style="width:95px;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:8px 10px;color:var(--text);font-family:Inter,sans-serif;font-size:12px;outline:none;text-align:center"/>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="pm-cancel" style="background:var(--card2);border:1px solid var(--b2);border-radius:8px;padding:8px 18px;color:var(--tmid);font-family:Inter,sans-serif;font-size:12px;cursor:pointer;font-weight:600;transition:border-color .2s" onmouseover="this.style.borderColor='var(--gold-dk)'" onmouseout="this.style.borderColor='var(--b2)'">Cancel</button>
+        <button id="pm-add" style="background:linear-gradient(135deg,var(--gold),var(--gold-lt));border:none;border-radius:8px;padding:8px 22px;color:#0c0b09;font-family:Inter,sans-serif;font-size:12px;cursor:pointer;font-weight:700;transition:transform .15s" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">Add Task</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(modal);
+
+      const titleInput = document.getElementById("pm-title");
+      setTimeout(() => titleInput.focus(), 50);
+
+      document.getElementById("pm-cancel").onclick = () => modal.remove();
+      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+      document.addEventListener("keydown", function escHandler(e) { if (e.key === "Escape") { modal.remove(); document.removeEventListener("keydown", escHandler); } });
+
+      function doAdd() {
+        const title = titleInput.value.trim();
+        if (!title) { titleInput.style.borderColor = "var(--orange)"; titleInput.focus(); return; }
+        const tag = document.getElementById("pm-tag").value;
+        const time = document.getElementById("pm-time").value.trim() || "1h";
+        const tagType = (tag === "Frontend" || tag === "Design") ? "fe" : "be";
+        const plan = getPlan();
+        plan.push({
+          id: Date.now(),
+          title,
+          priority: "high",
+          category: "cat-" + tag.toLowerCase(),
+          time,
+          due: todayKey(),
+          status: "Not Started",
+          done: false,
+          topPriority: true
+        });
+        savePlan(plan);
+        modal.remove();
+        renderPlan();
+        updateStatCards();
+        renderP3();
+      }
+
+      document.getElementById("pm-add").onclick = doAdd;
+      titleInput.addEventListener("keypress", e => { if (e.key === "Enter") doAdd(); });
+    }
+
+    /* ==========================
+       9. TOP 3 PRIORITIES — LIVE (synced from plan)
+    ========================== */
+    function renderP3() {
+      const plan = getPlan();
+      const top3 = plan.slice(0, 3);
+      const list = document.getElementById("p3-list");
+      list.innerHTML = "";
+
+      const barClasses = ["b1", "b2", "b3"];
+      const numClasses = ["n1", "n2", "n3"];
+
+      if (top3.length === 0) {
+        list.innerHTML = '<div style="padding:14px 0;text-align:center;color:var(--tdim);font-size:11.5px;opacity:.6">Add tasks to see priorities.</div>';
+        document.getElementById("p3-pct").textContent = "0%";
+        document.getElementById("p3-fill").style.width = "0%";
+        return;
+      }
+
+      top3.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = `p3-item ${item.done ? 'done' : ''}`;
+        div.id = `p3-${i + 1}`;
+        div.innerHTML = `
+      <div class="p3-bar ${barClasses[i] || 'b3'}"></div>
+      <div class="p3-num ${numClasses[i] || 'n3'}">${i + 1}</div>
+      <div class="p3-body">
+        <div class="p3-title">${escHtml(item.title)}</div>
+        <div class="p3-meta">
+          <span class="p3-tag ${item.category === 'cat-frontend' || item.category === 'cat-design' ? 'fe' : ''}">${escHtml(item.category ? item.category.replace('cat-', '') : 'task')}</span>
+          <span class="p3-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${escHtml(item.time || '1h')}</span>
+        </div>
+      </div>
+      <div class="p3-chk ${item.done ? 'ticked' : ''}" onclick="togglePlan('${item.id}')"></div>
+    `;
+        list.appendChild(div);
+      });
+
+      const doneCount = top3.filter(p => p.done).length;
+      const total = top3.length;
+      const pct = Math.round((doneCount / total) * 100);
+      document.getElementById("p3-pct").textContent = pct + "%";
+      document.getElementById("p3-fill").style.width = pct + "%";
+    }
+
+    function toggleP3Live(idx) { togglePlan(idx); }
+
+    /* ==========================
+       10. AI FOCUS TIP — LIVE (rotates daily)
+    ========================== */
+    function updateAITip() {
+      const n = new Date();
+      const tipIdx = (Math.floor(n.getTime() / 86400000) + 3) % AI_TIPS.length;
+      const tip = AI_TIPS[tipIdx];
+      const titleEl = document.getElementById("ai-tip-title");
+      const bodyEl = document.getElementById("ai-tip-body");
+      if (titleEl) titleEl.textContent = tip.title;
+      if (bodyEl) bodyEl.textContent = tip.body;
+    }
+
+    /* ==========================
+       11. BUILDER'S CREED — LIVE (rotates on each page load)
+    ========================== */
+    function updateCreed() {
+      let creedIdx = parseInt(localStorage.getItem("ff_creed_idx") || "0");
+      creedIdx = (creedIdx + 1) % CREED_QUOTES.length;
+      localStorage.setItem("ff_creed_idx", creedIdx.toString());
+      const el = document.getElementById("CQ");
+      if (el) el.textContent = CREED_QUOTES[creedIdx];
+    }
+
+    /* ==========================
+       12. WEATHER — LIVE (with localStorage caching)
+    ========================== */
+    const WIC = { 0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️", 45: "🌫️", 51: "🌦️", 53: "🌦️", 55: "🌧️", 61: "🌧️", 63: "🌧️", 65: "🌧️", 80: "🌦️", 81: "🌧️", 95: "⛈️" };
+    const WDC = { 0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Foggy", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Rain showers", 95: "Thunderstorm" };
+    function updateWeatherLabels() {
+      const city = getCityConfig();
+      const wctLabel = document.getElementById('wct-label');
+      const wclLoc = document.getElementById('wcl-loc');
+      if (wctLabel) wctLabel.innerHTML = `☁️ &nbsp;Weather · ${city.name}`;
+      if (wclLoc) wclLoc.textContent = `${city.name}, ${city.country}`;
+    }
+    updateWeatherLabels();
+    (async function () {
+      const city = getCityConfig();
+      try {
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current_weather=true&hourly=relativehumidity_2m,apparent_temperature,uv_index&temperature_unit=celsius&windspeed_unit=kmh&timezone=auto`);
+        const d = await r.json(); const cw = d.current_weather;
+        const ix = d.hourly.time.findIndex(t => t === cw.time.slice(0, 16));
+        document.getElementById("WI").textContent = WIC[cw.weathercode] || "🌡️";
+        document.getElementById("WT").innerHTML = `${Math.round(cw.temperature)}<span>°C</span>`;
+        document.getElementById("WD").textContent = WDC[cw.weathercode] || "Clear";
+        document.getElementById("WH").textContent = (ix >= 0 ? d.hourly.relativehumidity_2m[ix] : "--") + "%";
+        document.getElementById("WW").textContent = Math.round(cw.windspeed) + " km/h";
+        document.getElementById("WF").textContent = (ix >= 0 ? Math.round(d.hourly.apparent_temperature[ix]) : "--") + "°C";
+        document.getElementById("WU").textContent = ix >= 0 ? d.hourly.uv_index[ix] : "--";
+        localStorage.setItem("ff_weather", JSON.stringify({ temp: cw.temperature, code: cw.weathercode, wind: cw.windspeed, humidity: ix >= 0 ? d.hourly.relativehumidity_2m[ix] : null, feels: ix >= 0 ? d.hourly.apparent_temperature[ix] : null, uv: ix >= 0 ? d.hourly.uv_index[ix] : null, time: Date.now() }));
+      } catch (e) {
+        const cached = JSON.parse(localStorage.getItem("ff_weather") || "null");
+        if (cached && (Date.now() - cached.time) < 3600000) {
+          document.getElementById("WI").textContent = WIC[cached.code] || "🌡️";
+          document.getElementById("WT").innerHTML = `${Math.round(cached.temp)}<span>°C</span>`;
+          document.getElementById("WD").textContent = WDC[cached.code] || "Cached";
+          if (cached.humidity != null) document.getElementById("WH").textContent = cached.humidity + "%";
+          if (cached.wind != null) document.getElementById("WW").textContent = Math.round(cached.wind) + " km/h";
+          if (cached.feels != null) document.getElementById("WF").textContent = Math.round(cached.feels) + "°C";
+          if (cached.uv != null) document.getElementById("WU").textContent = cached.uv;
+        } else {
+          document.getElementById("WI").textContent = "🌡️";
+          document.getElementById("WT").innerHTML = '--<span>°C</span>';
+          document.getElementById("WD").textContent = "Unavailable";
+        }
+      }
+    })();
+
+    /* ==========================
+       13. QUICK NOTE — LIVE (preserved from original)
+    ========================== */
+    const NTA = document.getElementById("NTA"), NCC = document.getElementById("NCC"), NSV = document.getElementById("NSV");
+    let sT; NTA.value = localStorage.getItem("ff_n") || ""; NCC.textContent = NTA.value.length;
+    NTA.addEventListener("input", () => { NCC.textContent = NTA.value.length; NSV.classList.remove("on"); clearTimeout(sT); sT = setTimeout(() => { localStorage.setItem("ff_n", NTA.value); NSV.classList.add("on"); setTimeout(() => NSV.classList.remove("on"), 1800); }, 600); });
+    function clearNote() { NTA.value = ""; NCC.textContent = 0; localStorage.removeItem("ff_n"); NTA.focus(); }
+
+    /* ==========================
+       14. CROSS-TAB SYNC — Auto-refresh when other tabs change data
+    ========================== */
+    window.addEventListener("storage", function (e) {
+      if (["tasks", "focusSessions", "ff_plan", "ff_activity", "ff_p3_done"].includes(e.key)) {
+        syncActivityFromSessions();
+        updateStatCards();
+        renderChart();
+        renderHeatmap();
+        renderPlan();
+        renderP3();
+      }
+    });
+
+    /* ==========================
+       INIT — Boot everything up
+    ========================== */
+    syncActivityFromSessions();
+    updateStatCards();
+    renderChart();
+    renderHeatmap();
+    renderPlan();
+    renderP3();
+    updateAITip();
+    updateCreed();
+
+    /* Periodic refresh every 30s to keep stats current */
+    setInterval(() => {
+      syncActivityFromSessions();
+      updateStatCards();
+    }, 30000);
+
+  </script>
+</body>
+
+</html>

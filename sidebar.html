@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<style>
+    :root {
+  --bg:      #0c0b09;
+  --sb:      #111009;
+  --card:    #191610;
+  --card2:   #1f1c15;
+  --b1:      #2a2518;
+  --b2:      #201d14;
+  --gold:    #c8902a;
+  --gold-lt: #e8a830;
+  --gold-dk: #7a5010;
+  --text:    #ece4d4;
+  --tmid:    #9a8a6a;
+  --tdim:    #5a5038;
+  --orange:  #d46020;
+  --r:14px; --rs:10px; --sw:228px;
+}
+:root {
+  --sw:      228px;
+}
+.sb{width:var(--sw);min-height:100vh;background:var(--sb);border-right:1px solid var(--b2);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+
+/* SIDEBAR SLOT */
+.sb{width:var(--sw);min-height:100vh;background:var(--sb);border-right:1px solid var(--b2);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.sb-top{padding:22px 20px 0}
+.sb-brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+
+/* ── PREMIUM LOGO MARK ── */
+.sb-logo-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.sb-logo-wrap svg {
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+}
+@keyframes logo-pulse {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(200,144,42,.6)) drop-shadow(0 0 10px rgba(200,144,42,.3)); }
+  50%       { filter: drop-shadow(0 0 10px rgba(232,168,48,.9)) drop-shadow(0 0 20px rgba(232,168,48,.4)); }
+}
+@keyframes orbit-spin {
+  from { transform-origin: 18px 18px; transform: rotate(0deg); }
+  to   { transform-origin: 18px 18px; transform: rotate(360deg); }
+}
+@keyframes orbit-spin-rev {
+  from { transform-origin: 18px 18px; transform: rotate(0deg); }
+  to   { transform-origin: 18px 18px; transform: rotate(-360deg); }
+}
+.sb-logo-wrap svg { animation: logo-pulse 3s ease-in-out infinite; }
+.logo-orbit-outer { animation: orbit-spin 12s linear infinite; transform-origin: 18px 18px; }
+.logo-orbit-inner { animation: orbit-spin-rev 8s linear infinite; transform-origin: 18px 18px; }
+
+/* ── PREMIUM WORDMARK ── */
+.sb-wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  line-height: 1;
+}
+.sb-wordmark-main {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+}
+.sb-word-focus {
+  font-weight: 700;
+  background: linear-gradient(135deg, #e8a830 0%, #c8902a 50%, #e8a830 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+.sb-word-flow {
+  font-weight: 300;
+  color: #a89060;
+  letter-spacing: 0.06em;
+  font-size: 15px;
+}
+@keyframes shimmer {
+  0%   { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+.sb-wordmark-sub {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--tdim);
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.sb-tag{font-size:11px;color:var(--tdim);line-height:1.5;margin-bottom:18px}
+.sb-nav{display:flex;flex-direction:column;gap:1px;padding:0 10px}
+.ni{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--rs);font-size:13px;font-weight:500;color:var(--tdim);cursor:pointer;transition:all .15s;text-decoration:none}
+.ni:hover{color:var(--tmid);background:rgba(255,255,255,.025)}
+.ni.on{background:rgba(200,144,42,.12);color:var(--gold-lt)}
+.ni svg{width:15px;height:15px;flex-shrink:0}
+.sb-scene{margin:16px 12px 0;border-radius:12px;overflow:hidden;position:relative;height:150px;flex-shrink:0}
+.sb-scene-svg{width:100%;height:100%;display:block}
+.sb-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,4,.96) 0%,rgba(10,8,4,.25) 55%,transparent 100%)}
+.sb-quote{position:absolute;bottom:14px;left:16px;right:12px;font-size:12.5px;font-weight:700;color:var(--text);line-height:1.45}
+.sb-quote b{color:var(--gold-lt)}
+.sb-qbar{width:20px;height:2px;background:var(--gold);border-radius:2px;margin-top:8px}
+.sb-user{display:flex;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid var(--b2);cursor:pointer;margin-top:auto;transition:background 0.2s ease;}
+.sb-user:hover{background:rgba(200,144,42,0.06)}
+.sb-av{width:32px;height:32px;background:linear-gradient(135deg,#c8902a,#7a5010);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#180e00;flex-shrink:0}
+.sb-un{font-size:12.5px;font-weight:600;color:var(--text)}
+.sb-up{font-size:11px;color:var(--tdim)}
+.sb-arr{margin-left:auto;color:var(--tdim);font-size:14px}
+.sb-set{display:flex;align-items:center;gap:9px;padding:9px 22px 20px;font-size:12.5px;color:var(--tdim);cursor:pointer;transition:all .15s}
+.sb-set:hover{color:var(--tmid)}
+.sb-set.on{color:var(--gold-lt)}
+.sb-set svg{width:14px;height:14px}
+
+:root[data-theme="light"] {
+  --bg: #f9f7f2;
+  --sb: #f2efe9;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card2: #f2efe9;
+  --card3: #e8e4db;
+  --b1: #e0dcd3;
+  --b2: #d1ccbf;
+  --border: #e0dcd3;
+  --border2: #d1ccbf;
+  --gold: #d4a843;
+  --gold-lt: #e8c067;
+  --gold-dk: #8a6a20;
+  --gold-dim: #f5eedf;
+  --text: #2a2518;
+  --tmid: #7a6a4a;
+  --tdim: #8a8070;
+  --muted: #5a5040;
+  --muted2: #8a8070;
+}
+/* Mobile responsive drawer styling */
+.sb-mobile-header {
+  display: none;
+}
+.sb-overlay-bg {
+  display: none;
+}
+@media (max-width: 768px) {
+  .sb {
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sb.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 30px rgba(0,0,0,0.6);
+  }
+  .sb-mobile-header {
+    display: flex !important;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 60px;
+    background: var(--sb);
+    border-bottom: 1px solid var(--b2);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 100;
+  }
+  .sb-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sb-mobile-logo {
+    width: 28px;
+    height: 28px;
+  }
+  .sb-mobile-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #e8a830 0%, #c8902a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .sb-hamburger {
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .sb-hamburger:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .sb-overlay-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 99;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .sb-overlay-bg.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+</style>
+
+<body>
+<!-- Mobile header (only visible on mobile screens) -->
+<div class="sb-mobile-header">
+  <div class="sb-mobile-brand">
+    <svg class="sb-mobile-logo" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="18" cy="18" r="15" fill="none" stroke="#c8902a" stroke-width="1.5" stroke-opacity="0.5"/>
+      <circle cx="18" cy="18" r="5" fill="#c8902a"/>
+    </svg>
+    <span class="sb-mobile-title">FocusFlow</span>
+  </div>
+  <button class="sb-hamburger" id="sb-hamburger-btn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</div>
+
+<!-- Backdrop overlay for mobile drawer -->
+<div class="sb-overlay-bg" id="sb-overlay-bg"></div>
+
+<!-- SIDEBAR (inline — same markup as sidebar.html) -->
+<aside class="sb">
+  <div class="sb-top">
+    <div class="sb-brand">
+      <!-- Premium SVG Logo Mark -->
+      <div class="sb-logo-wrap">
+        <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="coreGrad" cx="50%" cy="40%" r="60%">
+              <stop offset="0%"   stop-color="#ffd060"/>
+              <stop offset="60%"  stop-color="#c8902a"/>
+              <stop offset="100%" stop-color="#7a4a08"/>
+            </radialGradient>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"  stop-color="#e8a830" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#c8902a" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Outer glow -->
+          <circle cx="18" cy="18" r="17" fill="url(#glowGrad)"/>
+          <!-- Outer orbit ring with gap -->
+          <g class="logo-orbit-outer">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="#c8902a" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="70 24"/>
+            <!-- Orbit dot -->
+            <circle cx="18" cy="3" r="2" fill="#e8a830" opacity="0.9"/>
+          </g>
+          <!-- Mid orbit ring -->
+          <g class="logo-orbit-inner">
+            <circle cx="18" cy="18" r="10" fill="none" stroke="#e8a830" stroke-width="0.8" stroke-opacity="0.5" stroke-dasharray="45 18"/>
+            <!-- Orbit dot -->
+            <circle cx="18" cy="8" r="1.5" fill="#ffd060" opacity="0.8"/>
+          </g>
+          <!-- Inner base circle -->
+          <circle cx="18" cy="18" r="6.5" fill="#1a1408"/>
+          <!-- Core -->
+          <circle cx="18" cy="18" r="5" fill="url(#coreGrad)"/>
+          <!-- Center highlight -->
+          <circle cx="16.5" cy="16.5" r="1.5" fill="white" opacity="0.35"/>
+          <!-- Lightning bolt / focus symbol in center -->
+          <path d="M19.5 14.5 L17 18 L19 18 L16.5 21.5 L22 17 L19.5 17 Z" fill="#1a0e00" opacity="0.85"/>
+        </svg>
+      </div>
+
+      <!-- Premium Wordmark -->
+      <div class="sb-wordmark">
+        <div class="sb-wordmark-main">
+          <span class="sb-word-focus">Focus</span><span class="sb-word-flow">Flow</span>
+        </div>
+        <div class="sb-wordmark-sub">Productivity OS</div>
+      </div>
+    </div>
+    <div class="sb-tag">Focus deeply.<br>Achieve meaningfully.</div>
+  </div>
+  <nav class="sb-nav">
+    <a class="ni on" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Dashboard</a>
+
+    <a class="ni" href="focus-session.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span> Focus Session</a>
+
+    <a class="ni" href="tasks.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>Tasks</a>
+
+    <a class="ni" href="roadmap.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>Roadmap</a>
+
+    <a class="ni" href="calendar.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Calendar</a>
+
+    <a class="ni" href="habits.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></span>Habits</a>
+    <a class="ni" href="insights.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>Insights</a>
+  </nav>
+
+  <div class="sb-scene">
+    <svg class="sb-scene-svg" viewBox="0 0 228 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="SBsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14100a"/><stop offset="100%" stop-color="#0a0806"/></linearGradient>
+        <linearGradient id="SBm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e2416"/><stop offset="100%" stop-color="#1a1410"/></linearGradient>
+        <linearGradient id="SBm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#201c12"/><stop offset="100%" stop-color="#0e0c08"/></linearGradient>
+        <radialGradient id="SBmoon" cx="72%" cy="18%" r="22%"><stop offset="0%" stop-color="#c89020" stop-opacity=".22"/><stop offset="100%" stop-color="#c89020" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="228" height="150" fill="url(#SBsky)"/>
+      <rect width="228" height="150" fill="url(#SBmoon)"/>
+      <circle cx="14" cy="12" r="1" fill="#c8a050" opacity=".65"/><circle cx="38" cy="7" r=".8" fill="#c8a050" opacity=".5"/>
+      <circle cx="62" cy="16" r=".9" fill="#c8a050" opacity=".55"/><circle cx="88" cy="9" r=".8" fill="#c8a050" opacity=".4"/>
+      <circle cx="110" cy="5" r=".7" fill="#c8a050" opacity=".45"/><circle cx="26" cy="26" r=".6" fill="#c8a050" opacity=".35"/>
+      <circle cx="52" cy="30" r=".6" fill="#c8a050" opacity=".3"/><circle cx="76" cy="22" r=".7" fill="#c8a050" opacity=".4"/>
+      <circle cx="170" cy="24" r="17" fill="#c89028" opacity=".88"/>
+      <circle cx="177" cy="21" r="14" fill="#14100a"/>
+      <path d="M0,150 L0,88 L25,60 L55,76 L82,44 L112,62 L138,48 L165,66 L192,52 L228,64 L228,150Z" fill="url(#SBm1)" opacity=".75"/>
+      <path d="M0,150 L0,102 L32,86 L58,96 L85,72 L110,88 L136,76 L162,92 L188,80 L228,88 L228,150Z" fill="url(#SBm2)"/>
+      <rect x="0" y="136" width="228" height="14" fill="#0a0806" opacity=".55"/>
+    </svg>
+    <div class="sb-overlay"></div>
+    <div class="sb-quote"><span id="sb-quote-text"><b>Discipline</b> today,<br><b>freedom</b> tomorrow.</span><div class="sb-qbar"></div></div>
+  </div>
+  <a href="pricing.html" class="sb-user" style="text-decoration: none;">
+    <div class="sb-av" id="sb-av">U</div>
+    <div><div class="sb-un" id="sb-un">User</div><div class="sb-up" id="sb-plan">Pro Plan</div></div>
+    <div class="sb-arr">›</div>
+  </a>
+  <a href="settings.html" class="sb-set" style="text-decoration:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+    Settings
+  </a>
+  <script>
+    (function(){
+      const name = localStorage.getItem('ff_user_name') || 'User';
+      const un = document.getElementById('sb-un');
+      const av = document.getElementById('sb-av');
+      if(un) un.textContent = name;
+      if(av) {
+        const parts = name.split(' ');
+        av.textContent = parts.length > 1 ? (parts[0][0]+parts[1][0]).toUpperCase() : name.substring(0,2).toUpperCase();
+      }
+
+      const style = localStorage.getItem('ff_quote_style') || 'stoic';
+      const quotes = {
+        stoic: "<b>Discipline</b> today,<br><b>freedom</b> tomorrow.",
+        zen: "Quiet the <b>mind</b>,<br>and the soul will <b>speak</b>.",
+        builder: "<b>Focus</b> creates,<br><b>distraction</b> destroys."
+      };
+      const quoteEl = document.getElementById('sb-quote-text');
+      if (quoteEl) quoteEl.innerHTML = quotes[style] || quotes.stoic;
+
+      // ════════════════════════════════════════════════════════════
+      // 🔑  PUT YOUR GEMINI API KEY HERE FOR AI SIDEBAR QUOTE
+      //     1. Get a free key at: https://aistudio.google.com/apikey
+      //     2. Paste it between the quotes below
+      // ════════════════════════════════════════════════════════════
+      const API_KEY = ""; // Paste your key here
+      
+      if (API_KEY) {
+        async function fetchAIQuote() {
+          try {
+            const prompts = {
+              stoic: "Write a very short (max 8 words) hardcore stoic quote about focus, discipline, or grit. Format it in HTML using <b> for one or two key words. Use a <br> to separate it into two lines.",
+              zen: "Write a very short (max 8 words) peaceful zen quote about staying present, mindfulness, or flow. Format it in HTML using <b> for one or two key words. Use a <br> to separate it into two lines.",
+              builder: "Write a very short (max 8 words) inspiring quote about deep focus, flow state, or achieving goals. Format it in HTML using <b> for one or two key words. Use a <br> to separate it into two lines."
+            };
+            
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompts[style] }] }] })
+            });
+            
+            const data = await res.json();
+            if (data.candidates && data.candidates[0].content.parts[0].text) {
+              let aiQuote = data.candidates[0].content.parts[0].text.replace(/^```html\s*/i, '').replace(/```\s*$/i, '').trim();
+              if (quoteEl) quoteEl.innerHTML = aiQuote;
+            }
+          } catch(e) {
+            console.error("AI Quote Failed:", e);
+          }
+        }
+        fetchAIQuote();
+      }
+
+      // --- PLAN INTEGRATION ---
+      const plan = localStorage.getItem('ff_user_plan') || 'Pro Plan';
+      const planEl = document.getElementById('sb-plan');
+      if (planEl) planEl.textContent = plan;
+
+      // --- THEME INTEGRATION ---
+      const theme = localStorage.getItem('ff_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+
+      // --- MOBILE SIDEBAR TOGGLE LOGIC ---
+      const hamburger = document.getElementById('sb-hamburger-btn');
+      const overlay = document.getElementById('sb-overlay-bg');
+      const sbEl = document.querySelector('.sb');
+      
+      if (hamburger && overlay && sbEl) {
+        hamburger.addEventListener('click', function(e) {
+          e.stopPropagation();
+          sbEl.classList.toggle('open');
+          overlay.classList.toggle('show');
+        });
+        
+        overlay.addEventListener('click', function() {
+          sbEl.classList.remove('open');
+          overlay.classList.remove('show');
+        });
+        
+        // Close sidebar when link is clicked
+        const navLinks = document.querySelectorAll('.sb-nav .ni, .sb-user, .sb-set');
+        navLinks.forEach(link => {
+          link.addEventListener('click', function() {
+            sbEl.classList.remove('open');
+            overlay.classList.remove('show');
+          });
+        });
+      }
+    })();
+  </script>
+</aside>
+    
+</body>
+</html>

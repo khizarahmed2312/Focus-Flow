@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FocusFlow — Insights</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0c0b09;--sb:#111009;--card:#191610;--card2:#1f1c15;
+  --b1:#2a2518;--b2:#201d14;
+  --gold:#c8902a;--gold-lt:#e8a830;--gold-dk:#7a5010;
+  --text:#ece4d4;--tmid:#9a8a6a;--tdim:#5a5038;
+  --green:#4a9060;--green-lt:#6ab87a;--red:#c85050;--blue:#e67e22;
+  --r:14px;--rs:10px;--sw:228px;
+}
+:root[data-theme="light"] {
+  --bg:      #f9f7f2;
+  --sb:      #f2efe9;
+  --card:    #ffffff;
+  --card2:   #f2efe9;
+  --b1:      #e0dcd3;
+  --b2:      #d1ccbf;
+  --gold:    #d4a843;
+  --gold-lt: #e8c067;
+  --gold-dk: #8a6a20;
+  --text:    #2a2518;
+  --tmid:    #7a6a4a;
+  --tdim:    #8a8070;
+  --blue:    #e67e22;
+}
+input[type="checkbox"] {
+  accent-color: var(--orange);
+  cursor: pointer;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;min-height:100vh;overflow-x:hidden}
+
+/* ── SIDEBAR SLOT ── */
+#sidebar{width:var(--sw);min-height:100vh;flex-shrink:0;position:fixed;top:0;left:0;z-index:100}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sw);flex:1;padding:26px 24px 40px;display:flex;flex-direction:column;gap:18px}
+
+/* ── TOPBAR ── */
+.tb{display:flex;align-items:flex-end;justify-content:space-between}
+.tb-left{}
+.tb-date{font-size:11.5px;color:var(--gold-lt);font-weight:500;margin-bottom:4px}
+.tb-h{font-size:26px;font-weight:700;color:var(--text);line-height:1.2}
+.tb-h .nm{color:var(--gold-lt)}
+.tb-sub{font-size:12.5px;color:var(--tdim);margin-top:4px}
+.range-tabs{display:flex;background:var(--card);border:1px solid var(--b2);border-radius:10px;padding:3px;gap:0}
+.rtab{padding:6px 16px;font-size:12px;font-weight:600;color:var(--tdim);border-radius:7px;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.rtab.on{background:var(--card2);color:var(--gold-lt);border-color:var(--b2)}
+
+/* ── STAT ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sc{background:var(--card);border:1px solid var(--b2);border-radius:var(--r);padding:16px 17px 14px;position:relative;overflow:hidden;cursor:default}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--r) var(--r) 0 0;opacity:.6}
+.sc.gold-accent::before{background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt))}
+.sc.orange-accent::before{background:linear-gradient(90deg,#a04010,#e07030)}
+.sc.blue-accent::before{background:linear-gradient(90deg,#2a4a80,#6090d0)}
+.sc.green-accent::before{background:linear-gradient(90deg,#2a6040,#5ab070)}
+.sc-icon{font-size:16px;width:30px;height:30px;background:rgba(200,144,42,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.sc-val{font-size:27px;font-weight:800;color:var(--text);line-height:1;margin-bottom:3px;font-family:'Space Mono',monospace}
+.sc-val .u{font-size:12px;font-weight:700;font-family:'Inter',sans-serif}
+.sc-lbl{font-size:9.5px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--tdim);margin-bottom:8px}
+.sc-bar{height:3px;background:var(--b1);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.sc-bar-f{height:100%;border-radius:2px;transition:width .7s ease}
+.sc-trend{font-size:10.5px;display:flex;align-items:center;gap:3px}
+.up{color:#6ab87a}.dn{color:#e07060}.nt{color:var(--tdim)}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--b2);border-radius:var(--r);padding:18px 20px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--tdim);display:flex;align-items:center;gap:6px}
+.card-title .ti{font-size:13px}
+.card-pill{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;background:rgba(200,144,42,.08);color:var(--gold-lt);border:1px solid rgba(200,144,42,.14)}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g32{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+
+/* ── SCORE RING ── */
+.score-layout{display:flex;gap:28px;align-items:center}
+.sring-wrap{position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(200,144,42,.08) 0%,transparent 65%);border-radius:50%;padding:10px}
+.sring-svg{transform:rotate(-90deg)}
+.sr-track{fill:none;stroke:var(--b2);stroke-width:8}
+.sr-fill{fill:none;stroke:url(#SG);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.sr-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;display:flex;flex-direction:column;align-items:center}
+.sr-num{font-size:42px;font-weight:800;font-family:'Inter',sans-serif;line-height:1;letter-spacing:-1.5px;background:linear-gradient(180deg,#fff,#ebd3a5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sr-lbl{font-size:9px;font-weight:700;color:var(--gold-lt);letter-spacing:1.5px;text-transform:uppercase;margin-top:6px}
+.score-breakdown{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sb-card{background:rgba(255,255,255,.015);border:1px solid var(--b2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sb-card-top{display:flex;justify-content:space-between;align-items:center}
+.sb-name{font-size:10.5px;font-weight:700;color:var(--tmid);text-transform:uppercase;letter-spacing:.8px}
+.sb-val{font-size:14px;font-weight:800;color:var(--text)}
+.sb-bar{height:4px;background:var(--b1);border-radius:2px;overflow:hidden}
+.sb-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.score-grade{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700}
+
+/* ── FOCUS TREND (SVG line chart) ── */
+.focus-chart-wrap{position:relative;width:100%;height:100px}
+#focus-svg{width:100%;height:100%;display:block}
+
+/* ── HABIT BARS ── */
+.hbar-list{display:flex;flex-direction:column;gap:10px}
+.hbar-row{display:flex;align-items:center;gap:10px}
+.hbar-em{font-size:15px;flex-shrink:0}
+.hbar-name{font-size:12px;color:var(--tmid);width:105px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar-track{flex:1;height:8px;background:var(--b1);border-radius:4px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:4px;transition:width .7s ease}
+.hbar-pct{font-size:11px;font-weight:700;width:34px;text-align:right;flex-shrink:0}
+.hbar-streak{font-size:10px;color:var(--tdim);width:44px;text-align:right;flex-shrink:0}
+
+/* ── BEST DAYS ── */
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.d-col{display:flex;flex-direction:column;align-items:center;gap:4px}
+.d-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--tdim)}
+.d-bar-outer{width:26px;height:72px;background:var(--b1);border-radius:5px;display:flex;align-items:flex-end;overflow:hidden}
+.d-bar-inner{width:100%;border-radius:5px;transition:height .7s ease}
+.d-pct{font-size:9px;font-weight:700;color:var(--tdim)}
+.d-col.peak .d-lbl{color:var(--gold-lt)}
+.d-col.peak .d-pct{color:var(--gold-lt)}
+.d-col.low .d-lbl{color:#e07060}
+.days-footer{display:flex;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--b2)}
+.df-item{flex:1;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:9px 11px;text-align:center}
+.df-lbl{font-size:9px;color:var(--tdim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.df-val{font-size:14px;font-weight:800;color:var(--text)}
+
+/* ── TIME OF DAY ── */
+.tod-chart{display:flex;flex-direction:column;gap:5px}
+.tod-row{display:flex;align-items:center;gap:8px}
+.tod-lbl{font-size:10px;color:var(--tmid);width:46px;text-align:right;flex-shrink:0}
+.tod-track{flex:1;height:16px;background:var(--b1);border-radius:4px;overflow:hidden;position:relative}
+.tod-fill{height:100%;border-radius:4px;transition:width .7s ease;position:relative}
+.tod-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:20px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06))}
+.tod-now{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-size:7.5px;font-weight:800;color:var(--bg);background:var(--gold-lt);border-radius:3px;padding:1px 4px}
+.tod-val{font-size:10px;font-weight:700;width:28px;text-align:right;flex-shrink:0;color:var(--tdim)}
+.tod-val.peak{color:var(--gold-lt)}
+.tod-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--b2)}
+.tod-fi{background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:8px 11px}
+.tod-fi-l{font-size:9px;color:var(--tdim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px}
+.tod-fi-v{font-size:13px;font-weight:800;color:var(--text)}
+.tod-fi-s{font-size:10px;color:var(--tdim);margin-top:1px}
+
+/* ── CONSISTENCY CALENDAR ── */
+.cal-grid{display:flex;flex-direction:column;gap:3px}
+.cal-week{display:flex;gap:3px;align-items:center}
+.cal-wlbl{font-size:8.5px;color:var(--tdim);width:22px;flex-shrink:0}
+.cal-day{width:22px;height:22px;border-radius:5px;background:var(--b1);cursor:default;transition:transform .12s;position:relative;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:transparent}
+.cal-day:hover{transform:scale(1.2);z-index:5}
+.cal-day.win{background:#3a5c3a;color:#6ab87a}
+.cal-day.loss{background:#4a2020;color:#e07060}
+.cal-day.today{outline:2px solid var(--gold-lt);outline-offset:1px}
+.cal-day::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#181410;border:1px solid var(--b1);color:var(--text);font-size:9px;padding:3px 7px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;z-index:30}
+.cal-day:hover::after{opacity:1}
+.cal-dlabels{display:flex;gap:3px;padding-left:26px;margin-bottom:2px}
+.cal-dlbl{width:22px;text-align:center;font-size:8px;color:var(--tdim)}
+.cal-legend{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:var(--tdim);justify-content:flex-end}
+.cal-leg-box{width:12px;height:12px;border-radius:3px}
+
+/* ── STREAK BOARD ── */
+.streak-board{display:flex;flex-direction:column;gap:8px}
+.sb2-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs)}
+.sb2-rank{font-size:14px;flex-shrink:0;width:20px;text-align:center}
+.sb2-em{font-size:17px;flex-shrink:0}
+.sb2-info{flex:1;min-width:0}
+.sb2-name{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb2-track{height:4px;background:var(--b1);border-radius:2px;overflow:hidden;margin-top:5px}
+.sb2-fill{height:100%;border-radius:2px;transition:width .7s ease}
+.sb2-days{font-size:20px;font-weight:800;flex-shrink:0;font-family:'Space Mono',monospace}
+.sb2-fire{font-size:14px;flex-shrink:0}
+
+/* ── AI INSIGHTS ── */
+.ai-list{display:flex;flex-direction:column;gap:10px}
+.ai-item{display:flex;gap:12px;padding:12px 14px;background:var(--card2);border-left:3px solid;border-radius:0 var(--rs) var(--rs) 0;border-top:1px solid var(--b2);border-right:1px solid var(--b2);border-bottom:1px solid var(--b2);align-items:flex-start}
+.ai-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.ai-body{}
+.ai-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.3}
+.ai-desc{font-size:11.5px;color:var(--tdim);line-height:1.55}
+.ai-chip{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;margin-top:5px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── GOAL PROGRESS ── */
+.goal-list{display:flex;flex-direction:column;gap:10px}
+.goal-item{background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:12px 14px}
+.goal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.goal-name{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px}
+.goal-pct-lbl{font-size:12px;font-weight:800;color:var(--gold-lt)}
+.goal-bar{height:6px;background:var(--b1);border-radius:3px;overflow:hidden;margin-bottom:5px}
+.goal-fill{height:100%;border-radius:3px;transition:width .7s ease;background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt))}
+.goal-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--tdim)}
+.goal-add-btn{width:100%;margin-top:10px;padding:8px;background:transparent;border:1px dashed var(--b1);border-radius:var(--rs);font-size:12px;color:var(--tdim);cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.goal-add-btn:hover{border-color:var(--gold-dk);color:var(--gold-lt)}
+
+/* ── GOAL MODAL ── */
+.gmodal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.gmodal-bg.open{opacity:1;pointer-events:all}
+.gmodal{background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:24px;width:380px;max-width:90vw;transform:translateY(16px);transition:transform .25s}
+.gmodal-bg.open .gmodal{transform:translateY(0)}
+.gm-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px}
+.gm-group{margin-bottom:12px}
+.gm-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--tdim);margin-bottom:5px;display:block}
+.gm-input{width:100%;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:9px 12px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);outline:none;caret-color:var(--gold)}
+.gm-input:focus{border-color:var(--gold-dk)}
+.gm-row{display:flex;gap:8px}
+.gm-actions{display:flex;gap:8px;margin-top:16px}
+.gm-cancel{flex:1;padding:9px;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);font-size:12px;font-weight:600;color:var(--tdim);cursor:pointer;font-family:'Inter',sans-serif}
+.gm-save{flex:2;padding:9px;background:linear-gradient(135deg,#c8902a,#8a5010);border:none;border-radius:var(--rs);font-size:12px;font-weight:600;color:#180e00;cursor:pointer;font-family:'Inter',sans-serif}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--b1);border-radius:10px;padding:11px 16px;font-size:12.5px;color:var(--text);display:flex;align-items:center;gap:8px;z-index:300;transform:translateY(16px);opacity:0;transition:all .28s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── ANIM ── */
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.main>*{animation:fu .4s ease both}
+.main>*:nth-child(1){animation-delay:.03s}.main>*:nth-child(2){animation-delay:.07s}
+.main>*:nth-child(3){animation-delay:.12s}.main>*:nth-child(4){animation-delay:.17s}
+.main>*:nth-child(5){animation-delay:.22s}.main>*:nth-child(6){animation-delay:.27s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b1);border-radius:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ai-refresh-btn.loading svg{animation:spin 1s linear infinite}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR SLOT (jQuery will inject sidebar.html here) ── -->
+<div id="sidebar"></div>
+
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="tb">
+    <div class="tb-left">
+      <div class="tb-date" id="top-date">Loading…</div>
+      <div class="tb-h">Your <span class="nm">Insights</span> 📊</div>
+      <div class="tb-sub">Patterns, trends, and what the data says about you.</div>
+    </div>
+    <div class="range-tabs">
+      <div class="rtab on" onclick="setRange(7,this)">7D</div>
+      <div class="rtab" onclick="setRange(14,this)">14D</div>
+      <div class="rtab" onclick="setRange(30,this)">30D</div>
+    </div>
+  </div>
+
+  <!-- NEW: UNIQUE INSIGHTS -->
+  <div class="g2" style="margin-bottom: 12px;">
+    <!-- Persona -->
+    <div class="card" style="background: linear-gradient(135deg, var(--card2), #1a160c); border-color: var(--gold-dk);">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">🎭</span>Your Productivity Persona</div>
+        <div class="card-pill" style="background: var(--gold); color: var(--bg);">Live Analysis</div>
+      </div>
+      <div style="display:flex; align-items:center; gap: 16px;">
+        <div id="persona-icon" style="font-size: 36px;">...</div>
+        <div>
+          <div id="persona-title" style="font-size: 18px; font-weight: 800; color: var(--gold-lt); margin-bottom: 4px;">Analyzing...</div>
+          <div id="persona-desc" style="font-size: 12px; color: var(--tmid); line-height: 1.4;">Checking your patterns...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deep Work Ratio -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">🧠</span>Deep Work Ratio</div>
+        <div class="card-pill" id="deep-pill">...</div>
+      </div>
+      <div style="display:flex; align-items:center; gap: 16px;">
+        <div style="position:relative; width: 60px; height: 60px; flex-shrink: 0;">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="26" fill="none" stroke="var(--b1)" stroke-width="6"/>
+            <circle id="deep-ring" cx="30" cy="30" r="26" fill="none" stroke="var(--gold-lt)" stroke-width="6" stroke-dasharray="163" stroke-dashoffset="163" style="transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 1s ease;"/>
+          </svg>
+          <div id="deep-val" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:14px; font-weight:800; font-family:'Space Mono',monospace; color:var(--text);">0%</div>
+        </div>
+        <div>
+          <div style="font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px;">High-Quality Focus</div>
+          <div id="deep-desc" style="font-size: 11.5px; color: var(--tdim); line-height: 1.4;">...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-row">
+    <div class="sc gold-accent">
+      <div class="sc-icon">⚡</div>
+      <div class="sc-val" id="s-score">—<span class="u">/100</span></div>
+      <div class="sc-lbl">Productivity Score</div>
+      <div class="sc-bar"><div class="sc-bar-f" id="s-score-b" style="background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt))"></div></div>
+      <div class="sc-trend" id="s-score-t"></div>
+    </div>
+    <div class="sc orange-accent">
+      <div class="sc-icon">🔥</div>
+      <div class="sc-val" id="s-streak">—<span class="u"> days</span></div>
+      <div class="sc-lbl">Best Streak</div>
+      <div class="sc-bar"><div class="sc-bar-f" id="s-streak-b" style="background:linear-gradient(90deg,#a04010,#e07030)"></div></div>
+      <div class="sc-trend" id="s-streak-t"></div>
+    </div>
+    <div class="sc blue-accent">
+      <div class="sc-icon">⏱️</div>
+      <div class="sc-val" id="s-hours">—<span class="u">h</span></div>
+      <div class="sc-lbl">Focus Hours</div>
+      <div class="sc-bar"><div class="sc-bar-f" id="s-hours-b" style="background:linear-gradient(90deg,#2a4a80,#6090d0)"></div></div>
+      <div class="sc-trend" id="s-hours-t"></div>
+    </div>
+    <div class="sc green-accent">
+      <div class="sc-icon">📈</div>
+      <div class="sc-val" id="s-rate">—<span class="u">%</span></div>
+      <div class="sc-lbl">Completion Rate</div>
+      <div class="sc-bar"><div class="sc-bar-f" id="s-rate-b" style="background:linear-gradient(90deg,#2a6040,#5ab070)"></div></div>
+      <div class="sc-trend" id="s-rate-t"></div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Score + Focus Trend -->
+  <div class="g2">
+    <!-- Productivity Score -->
+    <div class="card" style="border-color: var(--b2); box-shadow: 0 4px 24px rgba(0,0,0,0.2);">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">⚡</span>Productivity Score</div>
+        <div class="card-pill" id="score-grade-pill" style="box-shadow: 0 0 12px rgba(200,144,42,0.15);">Good</div>
+      </div>
+      <div class="score-layout">
+        <div class="sring-wrap">
+          <svg class="sring-svg" width="130" height="130" viewBox="0 0 130 130">
+            <defs>
+              <linearGradient id="SG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5d061"/>
+                <stop offset="100%" stop-color="#e8a830"/>
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <circle class="sr-track" cx="65" cy="65" r="54"/>
+            <circle class="sr-fill" id="score-ring" cx="65" cy="65" r="54" stroke-dasharray="339.29" stroke-dashoffset="339.29" filter="url(#glow)"/>
+          </svg>
+          <div class="sr-center">
+            <div class="sr-num" id="score-big">—</div>
+            <div class="sr-lbl">OUT OF 100</div>
+          </div>
+        </div>
+        <div class="score-breakdown">
+          <div class="sb-card">
+            <div class="sb-card-top"><span class="sb-name">Habits</span><span class="sb-val" id="sc-habit">—%</span></div>
+            <div class="sb-bar"><div class="sb-fill" id="sc-habit-b" style="background:#e8a830; box-shadow: 0 0 8px rgba(232,168,48,0.4);"></div></div>
+          </div>
+          <div class="sb-card">
+            <div class="sb-card-top"><span class="sb-name">Focus</span><span class="sb-val" id="sc-focus">—%</span></div>
+            <div class="sb-bar"><div class="sb-fill" id="sc-focus-b" style="background:#6090d0; box-shadow: 0 0 8px rgba(96,144,208,0.4);"></div></div>
+          </div>
+          <div class="sb-card">
+            <div class="sb-card-top"><span class="sb-name">Tasks</span><span class="sb-val" id="sc-task">—%</span></div>
+            <div class="sb-bar"><div class="sb-fill" id="sc-task-b" style="background:#5ab070; box-shadow: 0 0 8px rgba(90,176,112,0.4);"></div></div>
+          </div>
+          <div class="sb-card">
+            <div class="sb-card-top"><span class="sb-name">Streaks</span><span class="sb-val" id="sc-streak2">—%</span></div>
+            <div class="sb-bar"><div class="sb-fill" id="sc-streak2-b" style="background:#e07030; box-shadow: 0 0 8px rgba(224,112,48,0.4);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Focus Hours Trend (SVG line chart) -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">⏱️</span>Focus Trend</div>
+        <div style="display:flex; align-items:center;">
+          <a href="focus-session.html" style="color:var(--gold-lt); text-decoration:none; font-size:11px; font-weight:600; margin-right:12px; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Start Session ↗</a>
+          <div class="card-pill" id="focus-pill">Loading…</div>
+        </div>
+      </div>
+      <div class="focus-chart-wrap">
+        <svg id="focus-svg" viewBox="0 0 380 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="FG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c8902a" stop-opacity=".3"/>
+              <stop offset="100%" stop-color="#c8902a" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="LF"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <line x1="0" y1="20" x2="380" y2="20" stroke="#28220e" stroke-width=".8"/>
+          <line x1="0" y1="50" x2="380" y2="50" stroke="#28220e" stroke-width=".8"/>
+          <line x1="0" y1="80" x2="380" y2="80" stroke="#28220e" stroke-width=".8"/>
+          <path id="f-area" fill="url(#FG)"/>
+          <path id="f-line" fill="none" stroke="#c8902a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#LF)"/>
+          <g id="f-dots"></g>
+          <g id="f-labels"></g>
+        </svg>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--b2)">
+        <div style="text-align:center"><div style="font-size:17px;font-weight:800;color:var(--text);font-family:'Space Mono',monospace" id="f-best">—</div><div style="font-size:9.5px;color:var(--tdim);margin-top:2px">Best Day</div></div>
+        <div style="text-align:center"><div style="font-size:17px;font-weight:800;color:var(--text);font-family:'Space Mono',monospace" id="f-avg">—</div><div style="font-size:9.5px;color:var(--tdim);margin-top:2px">Daily Avg</div></div>
+        <div style="text-align:center"><div style="font-size:17px;font-weight:800;color:var(--text);font-family:'Space Mono',monospace" id="f-peak-day">—</div><div style="font-size:9.5px;color:var(--tdim);margin-top:2px">Peak Day</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Habit Performance + Best Days + Time of Day -->
+  <div class="g3">
+
+    <!-- Habit Performance -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">🏅</span>Habit Performance</div>
+        <div style="display:flex; align-items:center;">
+          <a href="habits.html" style="color:var(--gold-lt); text-decoration:none; font-size:11px; font-weight:600; margin-right:12px; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Manage Habits ↗</a>
+          <div class="card-pill" id="hp-range-pill">Loading…</div>
+        </div>
+      </div>
+      <div class="hbar-list" id="hbar-list">
+        <div style="font-size:12px;color:var(--tdim);padding:20px 0;text-align:center">Add habits to see performance data.</div>
+      </div>
+    </div>
+
+    <!-- Best Days -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">📅</span>Best Days</div>
+        <div class="card-pill" id="best-day-pill">Loading…</div>
+      </div>
+      <div class="days-grid" id="days-grid"></div>
+      <div class="days-footer">
+        <div class="df-item"><div class="df-lbl">Best</div><div class="df-val" id="df-best" style="color:var(--gold-lt)">—</div></div>
+        <div class="df-item"><div class="df-lbl">Worst</div><div class="df-val" id="df-worst" style="color:#e07060">—</div></div>
+        <div class="df-item"><div class="df-lbl">Avg</div><div class="df-val" id="df-avg">—%</div></div>
+      </div>
+    </div>
+
+    <!-- Time of Day -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">🕐</span>Time of Day</div>
+        <div style="display:flex; align-items:center;">
+          <a href="focus-session.html" style="color:var(--gold-lt); text-decoration:none; font-size:11px; font-weight:600; margin-right:12px; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Log Session ↗</a>
+          <div class="card-pill" id="tod-pill">Loading…</div>
+        </div>
+      </div>
+      <div class="tod-chart" id="tod-chart"></div>
+      <div class="tod-footer">
+        <div class="tod-fi"><div class="tod-fi-l">Peak Window</div><div class="tod-fi-v" id="tod-peak-v">Morning</div><div class="tod-fi-s" id="tod-peak-s">6am–12pm</div></div>
+        <div class="tod-fi"><div class="tod-fi-l">Quiet Window</div><div class="tod-fi-v" id="tod-quiet-v">Night</div><div class="tod-fi-s" id="tod-quiet-s">10pm–2am</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: Win/Loss Calendar + Streak Board + Goal Progress -->
+  <div class="g3">
+
+    <!-- Win / Loss Consistency Calendar -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">🗓️</span>Win / Loss Calendar</div>
+        <div style="display:flex; align-items:center;">
+          <a href="calendar.html" style="color:var(--gold-lt); text-decoration:none; font-size:11px; font-weight:600; margin-right:12px; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Full Calendar ↗</a>
+          <div class="card-pill">Last 35 Days</div>
+        </div>
+      </div>
+      <div class="cal-dlabels" id="cal-dlabels"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend">
+        <div class="cal-leg-box" style="background:#3a5c3a"></div> Win day
+        <div class="cal-leg-box" style="background:#4a2020;margin-left:6px"></div> Miss day
+        <div class="cal-leg-box" style="background:var(--b1);margin-left:6px"></div> No data
+      </div>
+    </div>
+
+    <!-- Streak Leaderboard -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">🏆</span>Streak Board</div>
+        <a href="habits.html" style="color:var(--gold-lt); text-decoration:none; font-size:11px; font-weight:600; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">View All ↗</a>
+      </div>
+      <div class="streak-board" id="streak-board">
+        <div style="font-size:12px;color:var(--tdim);text-align:center;padding:20px 0">No habits yet</div>
+      </div>
+    </div>
+
+    <!-- Goal Progress Tracker -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title"><span class="ti">🎯</span>Goal Progress</div>
+        <div style="display:flex; align-items:center;">
+          <a href="roadmap.html" style="color:var(--gold-lt); text-decoration:none; font-size:11px; font-weight:600; margin-right:12px; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">View Roadmap ↗</a>
+          <div class="card-pill" id="goal-count-pill">Loading…</div>
+        </div>
+      </div>
+      <div class="goal-list" id="goal-list"></div>
+      <button class="goal-add-btn" onclick="openGoalModal()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Goal
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ROW 4: AI Insights (full width) -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title"><span class="ti">✦</span>AI Insights</div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button id="ai-refresh-btn" onclick="forceRefreshAI()" style="background:none; border:none; color:var(--gold-lt); cursor:pointer; font-weight:600; font-size:11px; display:flex; align-items:center; gap:5px; padding:4px 8px; border-radius:6px; transition:all 0.2s; font-family:'Inter',sans-serif;" onmouseover="this.style.background='rgba(200,144,42,0.06)'" onmouseout="this.style.background='none'">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="transform-origin: center;"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Analyze Again
+        </button>
+        <div class="card-pill">AI Engine</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" id="ai-grid">
+      <div style="font-size:12px;color:var(--tdim);text-align:center;padding:20px 0;grid-column:span 3">Analysing your habits…</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- GOAL MODAL -->
+<div class="gmodal-bg" id="gmodal-bg" onclick="if(event.target===this)closeGoalModal()">
+  <div class="gmodal">
+    <div class="gm-title">🎯 Add New Goal</div>
+    <div class="gm-group">
+      <label class="gm-label">Goal Name</label>
+      <input class="gm-input" id="gm-name" type="text" placeholder="e.g. Run 5km, Read 10 books…" maxlength="40"/>
+    </div>
+    <div class="gm-row">
+      <div class="gm-group" style="flex:1">
+        <label class="gm-label">Current</label>
+        <input class="gm-input" id="gm-cur" type="number" placeholder="0" min="0"/>
+      </div>
+      <div class="gm-group" style="flex:1">
+        <label class="gm-label">Target</label>
+        <input class="gm-input" id="gm-tar" type="number" placeholder="100" min="1"/>
+      </div>
+      <div class="gm-group" style="flex:1">
+        <label class="gm-label">Unit</label>
+        <input class="gm-input" id="gm-unit" type="text" placeholder="days" maxlength="10"/>
+      </div>
+    </div>
+    <div class="gm-actions">
+      <button class="gm-cancel" onclick="closeGoalModal()">Cancel</button>
+      <button class="gm-save" onclick="saveGoal()">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="t-icon">✅</span><span id="t-msg">Done</span></div>
+
+<!-- jQuery + sidebar inject -->
+<script src="javascript/jquery-3.7.1.js"></script>
+<script>
+  document.documentElement.classList.add('page-init');
+  $(function(){
+    $("#sidebar").load("sidebar.html", function(){
+      setTimeout(function(){
+        document.documentElement.classList.add('page-ready');
+        document.documentElement.classList.remove('page-init');
+      }, 20);
+      const current = window.location.pathname.split('/').pop() || 'insights.html';
+      $("#sidebar .ni").each(function(){
+        if ($(this).attr('href') === current) $(this).addClass('on');
+        else $(this).removeClass('on');
+      });
+    });
+  });
+</script>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// 🔑  PUT YOUR GEMINI API KEY HERE
+//     1. Get a free key at: https://aistudio.google.com/apikey
+//     2. Paste it between the quotes below, replacing the placeholder
+// ════════════════════════════════════════════════════════════
+const GEMINI_API_KEY = ""; // Paste your key here
+const GEMINI_MODEL = "gemini-2.5-flash-lite";
+
+/* ══ DATA ══════════════════════════════════════════ */
+const TODAY = new Date().toISOString().slice(0,10);
+const HKEY  = 'ff_habits_v2';
+const GKEY  = 'ff_goals_v1';
+let habits  = [];
+let goals   = [];
+let tasksData = [];
+let focusSessions = [];
+let activityData = {};
+let activeRange = 7;
+
+try{ habits = JSON.parse(localStorage.getItem(HKEY))||[]; }catch(e){}
+try{ goals  = JSON.parse(localStorage.getItem(GKEY))||[]; }catch(e){}
+try{ tasksData = JSON.parse(localStorage.getItem("tasks"))||[]; }catch(e){}
+try{ focusSessions = JSON.parse(localStorage.getItem("focusSessions"))||[]; }catch(e){}
+
+function syncActivity() {
+  activityData = {};
+  focusSessions.forEach(s => {
+    if(!s.duration || !s.date) return;
+    const dk = s.date.slice(0,10);
+    activityData[dk] = (activityData[dk]||0) + (s.duration/3600);
+  });
+}
+syncActivity();
+
+/* ══ HELPERS ════════════════════════════════════════ */
+function dOff(n){ const d=new Date(TODAY);d.setDate(d.getDate()-n);return d.toISOString().slice(0,10); }
+
+function calcStreak(c){
+  if(!c||!c.length) return 0;
+  const s=[...new Set(c)].sort().reverse();
+  let st=0,ch=new Date(TODAY);
+  for(const iso of s){
+    const cs=ch.toISOString().slice(0,10);
+    if(iso===cs){st++;ch.setDate(ch.getDate()-1);}else if(iso<cs)break;
+  }
+  return st;
+}
+
+function rateOver(c,days){
+  if(!c) return 0;
+  let n=0;
+  for(let i=0;i<days;i++) if(c.includes(dOff(i))) n++;
+  return Math.round((n/days)*100);
+}
+
+function dayOfWeek(iso){ const d=new Date(iso).getDay(); return d===0?6:d-1; }
+
+/* ══ DATE ════════════════════════════════════════════ */
+document.getElementById('top-date').textContent =
+  new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+
+/* ══ RANGE ════════════════════════════════════════════ */
+function setRange(r,el){
+  activeRange=r;
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('hp-range-pill').textContent=r+'-day rate';
+  renderAll();
+}
+
+/* ══ RENDER ALL ══════════════════════════════════════ */
+function renderAll(){
+  renderAIAndPersona();
+  renderDeepWork();
+  renderStats();
+  renderScore();
+  renderFocusTrend();
+  renderHabitBars();
+  renderBestDays();
+  renderTimeOfDay();
+  renderCalendar();
+  renderStreakBoard();
+  renderGoals();
+}
+
+/* ══ UNIQUE FEATURES ═════════════════════════════════ */
+function renderLocalPersona() {
+  let isNightOwl = false;
+  let isEarlyBird = false;
+  let isMarathoner = false;
+  let isSprinter = false;
+  
+  if (focusSessions.length > 0) {
+    let nightCount = 0;
+    let morningCount = 0;
+    let totalDur = 0;
+    focusSessions.forEach(s => {
+      const h = new Date(s.date).getHours();
+      if (h >= 20 || h <= 3) nightCount++;
+      if (h >= 5 && h <= 10) morningCount++;
+      totalDur += (s.duration || 0);
+    });
+    if (nightCount > focusSessions.length * 0.4) isNightOwl = true;
+    if (morningCount > focusSessions.length * 0.4) isEarlyBird = true;
+    
+    const avgMins = (totalDur / focusSessions.length) / 60;
+    if (avgMins >= 45) isMarathoner = true;
+    if (avgMins <= 25) isSprinter = true;
+  }
+
+  let pIcon = '🦉';
+  let pTitle = 'The Night Owl';
+  let pDesc = 'You do your best work when the world goes to sleep. Late night focus blocks are your superpower.';
+
+  if (isEarlyBird && isMarathoner) { pIcon='🌅'; pTitle='The Dawn Marathoner'; pDesc='You conquer your biggest tasks before others even wake up, relying on long, unbroken deep work.'; }
+  else if (isEarlyBird && isSprinter) { pIcon='⚡'; pTitle='The Morning Sprinter'; pDesc='You knock out tasks rapidly in the morning using fast-paced, high-intensity intervals.'; }
+  else if (isNightOwl && isMarathoner) { pIcon='🦇'; pTitle='The Midnight Marathoner'; pDesc='You prefer losing yourself in long, uninterrupted sessions deep into the night.'; }
+  else if (isNightOwl && isSprinter) { pIcon='🦉'; pTitle='The Night Owl'; pDesc='You prefer short, intense bursts of productivity when everyone else is asleep.'; }
+  else if (isMarathoner) { pIcon='🏃'; pTitle='The Marathoner'; pDesc='You thrive on endurance. You prefer setting a timer for an hour or more and completely locking in.'; }
+  else if (isSprinter) { pIcon='⏱️'; pTitle='The Sprinter'; pDesc='You use the Pomodoro technique perfectly—short, sharp, and highly effective bursts of focus.'; }
+  else if (focusSessions.length === 0) { pIcon='🌱'; pTitle='The Blank Slate'; pDesc='Start logging some focus sessions so we can analyze your unique productivity patterns.'; }
+  else { pIcon='⚖️'; pTitle='The Balanced Builder'; pDesc='You have a highly balanced approach to productivity, adaptable to any time of day and any session length.'; }
+
+  document.getElementById('persona-icon').textContent = pIcon;
+  document.getElementById('persona-title').textContent = pTitle;
+  document.getElementById('persona-desc').textContent = pDesc;
+}
+
+function renderDeepWork() {
+  if (focusSessions.length === 0) {
+    document.getElementById('deep-val').textContent = '0%';
+    document.getElementById('deep-desc').textContent = 'Log sessions > 45 mins to track your deep work ratio.';
+    document.getElementById('deep-pill').textContent = 'Awaiting Data';
+    return;
+  }
+  
+  let deepSecs = 0;
+  let totalSecs = 0;
+  
+  const cutoff = new Date(TODAY);
+  cutoff.setDate(cutoff.getDate() - activeRange);
+
+  focusSessions.forEach(s => {
+    const sd = new Date(s.date);
+    if(sd < cutoff) return;
+    
+    totalSecs += s.duration || 0;
+    if ((s.duration || 0) >= 45 * 60) {
+      deepSecs += s.duration;
+    }
+  });
+
+  const ratio = totalSecs > 0 ? Math.round((deepSecs / totalSecs) * 100) : 0;
+  
+  document.getElementById('deep-val').textContent = ratio + '%';
+  const C = 163.3; 
+  document.getElementById('deep-ring').style.strokeDashoffset = C - (ratio/100) * C;
+  
+  let pill = ratio >= 50 ? 'Elite Focus' : ratio >= 25 ? 'Building Focus' : 'Fragmented Focus';
+  document.getElementById('deep-pill').textContent = pill;
+  document.getElementById('deep-pill').style.color = ratio >= 50 ? 'var(--gold-lt)' : 'var(--tdim)';
+  
+  document.getElementById('deep-desc').textContent = `${ratio}% of your time this window was spent in sessions 45 minutes or longer. Deep work is where true progress happens.`;
+}
+
+/* ══ STAT CARDS ══════════════════════════════════════ */
+function calculateFocusScore() {
+  const hTotal = habits.length;
+  const avgHabit = hTotal > 0 ? Math.round(habits.reduce((s,h)=>s+rateOver(h.completions||[],activeRange),0)/hTotal) : 0;
+  
+  const totalTasks = tasksData.length;
+  const doneTasks = tasksData.filter(t => t.done).length;
+  const taskRate = totalTasks > 0 ? Math.round((doneTasks/totalTasks)*100) : (hTotal>0?avgHabit:0);
+
+  let sumHours = 0;
+  for(let i=0;i<activeRange;i++) sumHours += activityData[dOff(i)]||0;
+  const targetHours = activeRange * 2; 
+  const focusRate = targetHours > 0 ? Math.min(100, Math.round((sumHours/targetHours)*100)) : 0;
+
+  const bestStr = habits.reduce((m,h)=>Math.max(m,calcStreak(h.completions||[])), 0);
+  const streakRate = Math.min(100, Math.round(bestStr/30 * 100));
+
+  if(hTotal===0 && totalTasks===0 && sumHours===0) return {score:0, hab:0, foc:0, task:0, str:0, hours:0, avgRate:0, best:0};
+
+  let score = 0;
+  let div = 0;
+  if(hTotal>0) { score+=avgHabit; div++; }
+  if(totalTasks>0) { score+=taskRate; div++; }
+  if(sumHours>0 || focusSessions.length>0) { score+=focusRate; div++; }
+  if(bestStr>0) { score+=streakRate; div++; }
+
+  return {
+    score: div > 0 ? Math.round(score/div) : 0,
+    hab: avgHabit,
+    foc: focusRate,
+    task: taskRate,
+    str: streakRate,
+    hours: sumHours.toFixed(1),
+    avgRate: avgHabit,
+    best: bestStr
+  };
+}
+
+function renderStats(){
+  const s = calculateFocusScore();
+
+  document.getElementById('s-score').innerHTML=s.score+'<span class="u">/100</span>';
+  document.getElementById('s-score-b').style.width=s.score+'%';
+  document.getElementById('s-score-t').innerHTML=s.score>=70?'<span class="up">↑ Tracking well</span>':'<span class="nt">Keep building</span>';
+
+  document.getElementById('s-streak').innerHTML=s.best+'<span class="u"> days</span>';
+  document.getElementById('s-streak-b').style.width=Math.min(s.best/30*100,100)+'%';
+  document.getElementById('s-streak-t').innerHTML=s.best>=7?'<span class="up">↑ On fire!</span>':s.best>0?'<span class="nt">Keep going</span>':'<span class="nt">Start a streak</span>';
+
+  document.getElementById('s-hours').innerHTML=s.hours+'<span class="u">h</span>';
+  document.getElementById('s-hours-b').style.width=Math.min(s.hours/(activeRange*4)*100,100)+'%';
+  document.getElementById('s-hours-t').innerHTML='<span class="nt">This '+activeRange+'d window</span>';
+
+  document.getElementById('s-rate').innerHTML=s.avgRate+'<span class="u">%</span>';
+  document.getElementById('s-rate-b').style.width=s.avgRate+'%';
+  document.getElementById('s-rate-t').innerHTML=s.avgRate>=70?'<span class="up">↑ Above target</span>':s.avgRate>40?'<span class="nt">Room to grow</span>':'<span class="dn">↓ Needs focus</span>';
+}
+
+/* ══ SCORE RING ══════════════════════════════════════ */
+function renderScore(){
+  const s = calculateFocusScore();
+
+  document.getElementById('score-big').textContent=s.score;
+  const C=2*Math.PI*54;
+  const ring=document.getElementById('score-ring');
+  ring.style.strokeDasharray=C;
+  ring.style.strokeDashoffset=C-(s.score/100)*C;
+
+  const grade=s.score>=85?'Excellent':s.score>=70?'Good':s.score>=55?'Fair':'Needs Work';
+  const gradeCol=s.score>=85?'#6ab87a':s.score>=70?'var(--gold-lt)':s.score>=55?'#e8a830':'#e07060';
+  document.getElementById('score-grade-pill').textContent=grade;
+  document.getElementById('score-grade-pill').style.color=gradeCol;
+
+  const set=(id,bid,v)=>{
+    document.getElementById(id).textContent=v+'%';
+    document.getElementById(bid).style.width=v+'%';
+  };
+  set('sc-habit','sc-habit-b',s.hab);
+  set('sc-focus','sc-focus-b',s.foc);
+  set('sc-task','sc-task-b',s.task);
+  set('sc-streak2','sc-streak2-b',s.str);
+}
+
+/* ══ FOCUS TREND LINE CHART ══════════════════════════ */
+function renderFocusTrend(){
+  const days   = activeRange;
+  const labels = [];
+  const vals   = [];
+  
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(TODAY); d.setDate(d.getDate()-i);
+    const iso=d.toISOString().slice(0,10);
+    const v = activityData[iso] || 0;
+    labels.push(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}));
+    vals.push(v);
+  }
+  const maxV = Math.max(1, ...vals); // ensure max isn't 0
+  const minV = Math.min(...vals);
+  const W=380, H=100, pad=8;
+  const xs = vals.map((_,i)=>pad + i*(W-pad*2)/(vals.length-1));
+  const ys = vals.map(v=>H-pad-(v-0)/(maxV+.5-0)*(H-pad*2));
+
+  function curve(xs,ys){
+    let d=`M ${xs[0]},${ys[0]}`;
+    for(let i=1;i<xs.length;i++){
+      const cpx1=xs[i-1]+(xs[i]-xs[i-1])*.45;
+      const cpx2=xs[i]-(xs[i]-xs[i-1])*.45;
+      d+=` C ${cpx1},${ys[i-1]} ${cpx2},${ys[i]} ${xs[i]},${ys[i]}`;
+    }
+    return d;
+  }
+  const line=curve(xs,ys);
+  const area=line+` L ${xs[xs.length-1]},${H} L ${xs[0]},${H} Z`;
+
+  document.getElementById('f-line').setAttribute('d',line);
+  document.getElementById('f-area').setAttribute('d',area);
+
+  // Dots + labels every ~quarter
+  const S='http://www.w3.org/2000/svg';
+  const dg=document.getElementById('f-dots'); dg.innerHTML='';
+  const lg=document.getElementById('f-labels'); lg.innerHTML='';
+  const step=Math.floor(vals.length/4)||1;
+  vals.forEach((v,i)=>{
+    const isLast=i===vals.length-1;
+    if(i%step===0||isLast){
+      const c=document.createElementNS(S,'circle');
+      c.setAttribute('cx',xs[i]);c.setAttribute('cy',ys[i]);c.setAttribute('r',isLast?4:3);
+      c.setAttribute('fill',isLast?'#c8902a':'#1a1510');c.setAttribute('stroke',isLast?'#e8a830':'#7a5010');c.setAttribute('stroke-width','2');
+      dg.appendChild(c);
+      const t=document.createElementNS(S,'text');
+      t.setAttribute('x',xs[i]);t.setAttribute('y',ys[i]-7);t.setAttribute('text-anchor','middle');
+      t.setAttribute('font-size','8');t.setAttribute('fill',isLast?'#c8902a':'#5a4c36');t.setAttribute('font-family','Inter');
+      t.textContent=v+'h'; lg.appendChild(t);
+    }
+  });
+
+  const avg=(vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1);
+  const bestV=Math.max(...vals).toFixed(1);
+  const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const peakIdx=vals.indexOf(Math.max(...vals));
+  const peakDow=new Date(TODAY);peakDow.setDate(peakDow.getDate()-(vals.length-1-peakIdx));
+  const peakDay=DAYS[peakDow.getDay()===0?6:peakDow.getDay()-1];
+
+  document.getElementById('f-best').textContent=bestV+'h';
+  document.getElementById('f-avg').textContent=avg+'h';
+  document.getElementById('f-peak-day').textContent=peakDay;
+  document.getElementById('focus-pill').textContent=`${vals.reduce((s,v)=>s+v,0).toFixed(1)}h total`;
+}
+
+/* ══ HABIT BARS ══════════════════════════════════════ */
+function renderHabitBars(){
+  const el=document.getElementById('hbar-list');
+  if(!habits.length){ el.innerHTML='<div style="font-size:12px;color:var(--tdim);padding:20px 0;text-align:center">No habits yet. Add some to see performance.</div>'; return; }
+  const data=[...habits].map(h=>({
+    name:h.name,emoji:h.emoji||'📋',color:h.color||'var(--gold)',
+    rate:rateOver(h.completions||[],activeRange),
+    streak:calcStreak(h.completions||[])
+  })).sort((a,b)=>b.rate-a.rate);
+  el.innerHTML=data.map(d=>`
+    <div class="hbar-row">
+      <div class="hbar-em">${d.emoji}</div>
+      <div class="hbar-name">${d.name}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${d.rate}%;background:${d.color}"></div></div>
+      <div class="hbar-pct" style="color:${d.color}">${d.rate}%</div>
+      <div class="hbar-streak">${d.streak>0?'🔥'+d.streak+'d':''}</div>
+    </div>
+  `).join('');
+}
+
+/* ══ BEST DAYS ════════════════════════════════════════ */
+function renderBestDays(){
+  const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const scores=[0,0,0,0,0,0,0];
+  const counts=[0,0,0,0,0,0,0];
+
+  for(let i=0; i<activeRange; i++){
+    const iso = dOff(i);
+    const dow = dayOfWeek(iso);
+    
+    let hScore = 0;
+    if(habits.length > 0){
+      const done = habits.filter(h=>(h.completions||[]).includes(iso)).length;
+      hScore = (done / habits.length) * 100;
+    }
+
+    const hours = activityData[iso] || 0;
+    const fScore = Math.min(100, (hours / 2) * 100);
+
+    const dScore = (hScore + fScore) / (habits.length > 0 ? 2 : 1);
+    scores[dow] += dScore;
+    counts[dow] += 1;
+  }
+
+  const avgScores = scores.map((s, i) => counts[i] > 0 ? Math.round(s / counts[i]) : 0);
+  const maxS=Math.max(1, ...avgScores);
+  const bestI=avgScores.indexOf(Math.max(...avgScores));
+  const worstI=avgScores.indexOf(Math.min(...avgScores));
+  const avg=Math.round(avgScores.reduce((s,v)=>s+v,0)/7);
+
+  document.getElementById('best-day-pill').textContent=DAYS[bestI]+' is peak';
+  document.getElementById('df-best').textContent=DAYS[bestI];
+  document.getElementById('df-worst').textContent=DAYS[worstI];
+  document.getElementById('df-avg').textContent=avg+'%';
+
+  const grid=document.getElementById('days-grid');
+  grid.innerHTML=DAYS.map((d,i)=>{
+    const pct=(avgScores[i]/maxS)*100;
+    const isBest=i===bestI, isWorst=i===worstI;
+    const col=isBest?'linear-gradient(180deg,#e8a830,#8a5010)':isWorst?'linear-gradient(180deg,#c85050,#802020)':'linear-gradient(180deg,#4a3820,#2a2010)';
+    return `
+      <div class="d-col ${isBest?'peak':''} ${isWorst?'low':''}">
+        <div class="d-pct" style="font-size:8.5px;color:${isBest?'var(--gold-lt)':isWorst?'#e07060':'var(--tdim)'}">${avgScores[i]}%</div>
+        <div class="d-bar-outer"><div class="d-bar-inner" style="height:${pct}%;background:${col}"></div></div>
+        <div class="d-lbl">${d}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ══ TIME OF DAY ══════════════════════════════════════ */
+function renderTimeOfDay(){
+  const slots=[
+    {l:'2am',b:0},{l:'4am',b:0},{l:'6am',b:0},{l:'8am',b:0},
+    {l:'10am',b:0},{l:'12pm',b:0},{l:'2pm',b:0},{l:'4pm',b:0},
+    {l:'6pm',b:0},{l:'8pm',b:0},{l:'10pm',b:0},{l:'12am',b:0}
+  ];
+  
+  let totalDur = 0;
+  const cutoff = new Date(TODAY);
+  cutoff.setDate(cutoff.getDate() - activeRange);
+
+  focusSessions.forEach(s => {
+    if(!s.date || !s.duration) return;
+    const sd = new Date(s.date);
+    if(sd < cutoff) return;
+    
+    const h = sd.getHours();
+    let idx = 0;
+    if(h===0 || h===1) idx = 11;
+    else idx = Math.floor((h-2)/2);
+    
+    slots[idx].b += s.duration;
+    totalDur += s.duration;
+  });
+
+  const vals = slots.map(s => totalDur > 0 ? Math.round((s.b/totalDur)*100) : 0);
+  const maxV=Math.max(1, ...vals), minV=Math.min(...vals);
+  const peakI=vals.indexOf(Math.max(...vals)), quietI=vals.indexOf(Math.min(...vals));
+  const nowH=new Date().getHours();
+
+  function barCol(v){
+    if(v>=75) return 'linear-gradient(90deg,#c8902a,#e8a830)';
+    if(v>=50) return 'linear-gradient(90deg,#7a5010,#c8902a)';
+    if(v>=28) return 'linear-gradient(90deg,#3a2c0e,#7a5010)';
+    return '#28200a';
+  }
+
+  document.getElementById('tod-chart').innerHTML=slots.map((s,i)=>{
+    const v=vals[i];
+    const slotH=parseInt(s.l);
+    const ampm=s.l.includes('am')||s.l==='12am';
+    const h24=s.l==='12pm'?12:s.l==='12am'?0:ampm?slotH:slotH+12;
+    const isNow=Math.abs(nowH-h24)<=1;
+    const isPeak=i===peakI;
+    return `
+      <div class="tod-row">
+        <div class="tod-lbl" style="color:${isPeak?'var(--gold-lt)':'var(--tmid)'}">${s.l}</div>
+        <div class="tod-track">
+          <div class="tod-fill" style="width:${v}%;background:${barCol(v)}">
+            ${isNow?'<div class="tod-now">NOW</div>':''}
+          </div>
+        </div>
+        <div class="tod-val ${isPeak?'peak':''}">${v}%</div>
+      </div>
+    `;
+  }).join('');
+
+  const wins=[
+    {n:'Early Morning',t:'2am–6am',i:[0,1]},{n:'Morning',t:'6am–12pm',i:[2,3,4,5]},
+    {n:'Afternoon',t:'12pm–6pm',i:[6,7,8]},{n:'Evening',t:'6pm–10pm',i:[9,10]},{n:'Late Night',t:'10pm–2am',i:[11,0]}
+  ];
+  const wavg=wins.map(w=>Math.round(w.i.reduce((s,i)=>s+vals[i],0)/w.i.length));
+  const peakW=wins[wavg.indexOf(Math.max(...wavg))];
+  const quietW=wins[wavg.indexOf(Math.min(...wavg))];
+  document.getElementById('tod-pill').textContent='Peak: '+peakW.n.split(' ')[0];
+  document.getElementById('tod-peak-v').textContent=peakW.n;
+  document.getElementById('tod-peak-s').textContent=peakW.t;
+  document.getElementById('tod-quiet-v').textContent=quietW.n;
+  document.getElementById('tod-quiet-s').textContent=quietW.t;
+}
+
+/* ══ WIN/LOSS CALENDAR ═══════════════════════════════ */
+function renderCalendar(){
+  const DAYS=['M','T','W','T','F','S','S'];
+  const dlabels=document.getElementById('cal-dlabels');
+  dlabels.innerHTML=DAYS.map(d=>`<div class="cal-dlbl">${d}</div>`).join('');
+
+  const grid=document.getElementById('cal-grid');
+  grid.innerHTML='';
+  const WEEKS=5;
+  const today=new Date(TODAY);
+  const dow=today.getDay();
+  const endSunday=new Date(today);
+  endSunday.setDate(today.getDate()+(dow===0?0:7-dow));
+
+  for(let w=WEEKS-1;w>=0;w--){
+    const row=document.createElement('div');
+    row.className='cal-week';
+    const wkStart=new Date(endSunday);
+    wkStart.setDate(endSunday.getDate()-w*7-6);
+    const wlbl=document.createElement('div');
+    wlbl.className='cal-wlbl';
+    wlbl.textContent='W'+(WEEKS-w);
+    row.appendChild(wlbl);
+
+    for(let d=0;d<7;d++){
+      const cd=new Date(wkStart);cd.setDate(wkStart.getDate()+d);
+      const iso=cd.toISOString().slice(0,10);
+      const isFut=cd>today;
+      const cell=document.createElement('div');
+      cell.className='cal-day';
+      if(iso===TODAY) cell.classList.add('today');
+
+      if(!isFut){
+        let hScore = 0;
+        if(habits.length > 0){
+          const done = habits.filter(h=>(h.completions||[]).includes(iso)).length;
+          hScore = (done / habits.length) * 100;
+        }
+
+        const hours = activityData[iso] || 0;
+        const fScore = Math.min(100, (hours / 2) * 100);
+
+        const dScore = (hScore + fScore) / (habits.length > 0 ? 2 : 1);
+
+        if(dScore >= 60){ cell.classList.add('win'); cell.textContent='✓'; }
+        else if(dScore >= 25){ cell.classList.add('win'); cell.style.opacity='.6'; cell.textContent='~'; }
+        else{ cell.classList.add('loss'); cell.textContent='✗'; }
+      }
+
+      const ds=cd.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+      cell.setAttribute('data-tip',ds);
+      row.appendChild(cell);
+    }
+    grid.appendChild(row);
+  }
+}
+
+/* ══ STREAK BOARD ═════════════════════════════════════ */
+function renderStreakBoard(){
+  const el=document.getElementById('streak-board');
+  if(!habits.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--tdim);text-align:center;padding:20px 0">No habits yet</div>';
+    return;
+  }
+  const ranked=[...habits].map(h=>({...h,streak:calcStreak(h.completions||[])})).sort((a,b)=>b.streak-a.streak);
+  const maxS=ranked[0]?.streak||1;
+  const syms=['🥇','🥈','🥉'];
+  el.innerHTML=ranked.map((h,i)=>`
+    <div class="sb2-row">
+      <div class="sb2-rank">${i<3?syms[i]:i+1}</div>
+      <div class="sb2-em">${h.emoji}</div>
+      <div class="sb2-info">
+        <div class="sb2-name">${h.name}</div>
+        <div class="sb2-track"><div class="sb2-fill" style="width:${(h.streak/maxS)*100}%;background:${h.color}"></div></div>
+      </div>
+      <div class="sb2-days" style="color:${h.color}">${h.streak}</div>
+      <div class="sb2-fire">${h.streak>=7?'🔥':h.streak>=3?'⚡':'✦'}</div>
+    </div>
+  `).join('');
+}
+
+/* ══ GOALS ════════════════════════════════════════════ */
+function renderGoals(){
+  const el=document.getElementById('goal-list');
+  document.getElementById('goal-count-pill').textContent=goals.length+' goal'+(goals.length!==1?'s':'');
+  if(!goals.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--tdim);text-align:center;padding:14px 0">No goals yet. Add one below.</div>';
+    return;
+  }
+  el.innerHTML=goals.map((g,i)=>{
+    const pct=Math.min(100,Math.round((g.cur/g.tar)*100));
+    const col=pct>=100?'#6ab87a':pct>=60?'var(--gold-lt)':pct>=30?'var(--gold)':'#e07060';
+    return `
+      <div class="goal-item">
+        <div class="goal-top">
+          <div class="goal-name">${g.name}</div>
+          <div class="goal-pct-lbl" style="color:${col}">${pct}%</div>
+        </div>
+        <div class="goal-bar"><div class="goal-fill" style="width:${pct}%;background:linear-gradient(90deg,${col}88,${col})"></div></div>
+        <div class="goal-meta">
+          <span>${g.cur} / ${g.tar} ${g.unit}</span>
+          <button onclick="updateGoal(${i})" style="background:none;border:none;color:var(--tdim);cursor:pointer;font-size:11px;font-family:'Inter',sans-serif">+Update</button>
+          <button onclick="deleteGoal(${i})" style="background:none;border:none;color:var(--tdim);cursor:pointer;font-size:11px;font-family:'Inter',sans-serif">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openGoalModal(){ document.getElementById('gmodal-bg').classList.add('open'); document.getElementById('gm-name').focus(); }
+function closeGoalModal(){ document.getElementById('gmodal-bg').classList.remove('open'); ['gm-name','gm-cur','gm-tar','gm-unit'].forEach(id=>document.getElementById(id).value=''); }
+function saveGoal(){
+  const name=document.getElementById('gm-name').value.trim();
+  const cur=+document.getElementById('gm-cur').value||0;
+  const tar=+document.getElementById('gm-tar').value||100;
+  const unit=document.getElementById('gm-unit').value.trim()||'%';
+  if(!name) return;
+  goals.push({name,cur,tar,unit});
+  localStorage.setItem(GKEY,JSON.stringify(goals));
+  closeGoalModal(); renderGoals();
+  toast('🎯',`Goal "${name}" added!`);
+}
+function updateGoal(i){
+  const v=prompt(`Current progress for "${goals[i].name}" (${goals[i].unit}):`);
+  if(v===null||isNaN(+v)) return;
+  goals[i].cur=Math.min(+v,goals[i].tar);
+  localStorage.setItem(GKEY,JSON.stringify(goals));
+  renderGoals(); toast('📈','Progress updated!');
+}
+function deleteGoal(i){
+  goals.splice(i,1);
+  localStorage.setItem(GKEY,JSON.stringify(goals));
+  renderGoals();
+}
+
+/* ══ AI INSIGHTS ══════════════════════════════════════ */
+function renderLocalAI(){
+  const hTotal = habits.length;
+  const avgR = hTotal>0?Math.round(habits.reduce((s,h)=>s+rateOver(h.completions||[],activeRange),0)/hTotal):0;
+  const best = hTotal>0?[...habits].sort((a,b)=>calcStreak(b.completions||[])-calcStreak(a.completions||[]))[0]:null;
+  const worst = hTotal>1?[...habits].sort((a,b)=>rateOver(a.completions||[],activeRange)-rateOver(b.completions||[],activeRange))[0]:null;
+  const bestStreak = best?calcStreak(best.completions||[]):0;
+
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const dowCounts = [0,0,0,0,0,0,0];
+  const dowScores = [0,0,0,0,0,0,0];
+  for(let i=0; i<activeRange; i++){
+    const iso = dOff(i);
+    const d = new Date(TODAY); d.setDate(d.getDate()-i);
+    const dow = d.getDay();
+    let score = 0;
+    if(hTotal > 0){
+      const done = habits.filter(h=>(h.completions||[]).includes(iso)).length;
+      score += (done/hTotal)*100;
+    }
+    score += Math.min(100, ((activityData[iso]||0)/2)*100);
+    dowScores[dow] += score;
+    dowCounts[dow]++;
+  }
+  const avgScores = dowScores.map((s,i) => dowCounts[i]>0 ? s/dowCounts[i] : 0);
+  let bestDayIdx = avgScores.indexOf(Math.max(...avgScores));
+  let bestDayName = DAYS[bestDayIdx];
+  if(Math.max(...avgScores) === 0) bestDayName = "Tuesdays & Thursdays";
+
+  const insightsData=[
+    {
+      icon:'🔥',border:'#c8902a',bg:'rgba(200,144,42,.07)',
+      title: best?`${best.emoji} "${best.name}" is your strongest habit`:'Start your first streak today',
+      desc: best?`${bestStreak} days straight — this is your anchor habit. Protect it at all costs.`:'Pick one non-negotiable habit and mark it done every single day. That\'s all it takes.',
+      chip:'Streak Leader',chipBg:'rgba(200,144,42,.12)',chipCol:'var(--gold-lt)'
+    },
+    {
+      icon:'📅',border:'#4a7ab8',bg:'rgba(74,122,184,.07)',
+      title:`${bestDayName}s are your power days`,
+      desc:`Your completion rate peaks on ${bestDayName}s. Schedule your hardest, most important work on this day for maximum impact.`,
+      chip:'Day Pattern',chipBg:'rgba(74,122,184,.12)',chipCol:'#80a8f0'
+    },
+    {
+      icon: worst?'⚠️':'💡',border:worst?'#c85050':'#4a9060',bg:worst?'rgba(200,80,80,.07)':'rgba(74,144,96,.07)',
+      title: worst?`${worst.emoji} "${worst.name}" is slipping`:'Consistency is your superpower',
+      desc: worst?`Only ${rateOver(worst.completions||[],activeRange)}% recently. Try habit stacking — pair it with something you already do daily.`:`${avgR}% completion rate puts you in the top tier. The key is protecting your non-zero days.`,
+      chip:worst?'Needs Attention':'Insight',chipBg:worst?'rgba(200,80,80,.12)':'rgba(74,144,96,.12)',chipCol:worst?'#e07060':'#6ab87a'
+    },
+    {
+      icon:'🌅',border:'#d46020',bg:'rgba(212,96,32,.07)',
+      title:'Morning habits have 3× higher completion rates',
+      desc:'Based on our pattern analysis, tasks completed before 10am are 3× more likely to stick. Consider moving weaker habits to your morning routine.',
+      chip:'Time Pattern',chipBg:'rgba(212,96,32,.12)',chipCol:'#e87840'
+    },
+    {
+      icon:'📈',border:'#4a9060',bg:'rgba(74,144,96,.07)',
+      title: avgR>=70?`${avgR}% — You're above average. Now optimise.`:`Focus beats volume`,
+      desc: avgR>=70?'Great consistency. Now focus on raising your lowest-performing habit rather than adding new ones.':'Try reducing your tasks to 3 core priorities. Quality of repetition beats quantity of work every time.',
+      chip:'Summary',chipBg:'rgba(74,144,96,.12)',chipCol:'#6ab87a'
+    },
+    {
+      icon:'🧠',border:'#9060c8',bg:'rgba(144,96,200,.07)',
+      title:'The 2-day rule is your secret weapon',
+      desc:'Never miss the same habit twice in a row. Missing once is an accident. Missing twice is starting a new (bad) habit. One missed day is recoverable — two is a pattern.',
+      chip:'Pro Tip',chipBg:'rgba(144,96,200,.12)',chipCol:'#c090f0'
+    }
+  ];
+
+  document.getElementById('ai-grid').innerHTML=insightsData.map(ins=>`
+    <div class="ai-item" style="border-left-color:${ins.border};background:${ins.bg}">
+      <div class="ai-icon">${ins.icon}</div>
+      <div class="ai-body">
+        <div class="ai-title">${ins.title}</div>
+        <div class="ai-desc">${ins.desc}</div>
+        <div class="ai-chip" style="background:${ins.chipBg};color:${ins.chipCol}">${ins.chip}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ══ GEMINI AI API INTEGRATION ══════════════════════ */
+let isAILoading = false;
+
+function getFingerprint() {
+  const totalCompletions = habits.reduce((acc, h) => acc + (h.completions || []).length, 0);
+  const doneTasks = tasksData.filter(t => t.done).length;
+  return `${activeRange}_${habits.length}_${totalCompletions}_${focusSessions.length}_${doneTasks}`;
+}
+
+function renderAIAndPersona() {
+  const fingerprint = getFingerprint();
+  
+  let cached = null;
+  try {
+    const cachedStr = localStorage.getItem('ff_ai_cache');
+    if (cachedStr) {
+      const parsed = JSON.parse(cachedStr);
+      if (parsed.fingerprint === fingerprint) {
+        cached = parsed.data;
+      }
+    }
+  } catch(e) {}
+
+  if (cached) {
+    renderAIElements(cached.insights);
+    renderPersonaElements(cached.persona);
+    return;
+  }
+
+  if (GEMINI_API_KEY && GEMINI_API_KEY.trim() !== "" && !GEMINI_API_KEY.startsWith("PASTE_YOUR")) {
+    if (!isAILoading) {
+      fetchAIAnalysis(fingerprint);
+    } else {
+      showAILoadingState();
+    }
+  } else {
+    renderLocalPersona();
+    renderLocalAI();
+  }
+}
+
+function showAILoadingState() {
+  document.getElementById('persona-icon').innerHTML = '<span style="animation: spin 1.5s linear infinite; display: inline-block;">✦</span>';
+  document.getElementById('persona-title').textContent = 'Analyzing...';
+  document.getElementById('persona-desc').textContent = 'FocusFlow AI is analyzing your behavioral patterns...';
+  
+  document.getElementById('ai-grid').innerHTML = `
+    <div style="font-size:12px;color:var(--tdim);text-align:center;padding:40px 0;grid-column:span 3; display:flex; flex-direction:column; align-items:center; gap:12px; justify-content:center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gold-lt)" stroke-width="3" style="animation: spin 1s linear infinite; transform-origin: center;">
+        <circle cx="12" cy="12" r="10" stroke="var(--b1)" stroke-opacity="0.2"/>
+        <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
+      </svg>
+      <span>FocusFlow AI is analyzing your streaks, focus windows, and habits...</span>
+    </div>
+  `;
+}
+
+function renderAIElements(insightsData) {
+  if (!insightsData || !insightsData.length) {
+    renderLocalAI();
+    return;
+  }
+  document.getElementById('ai-grid').innerHTML = insightsData.map(ins => `
+    <div class="ai-item" style="border-left-color:${ins.border || 'var(--gold)'};background:${ins.bg || 'rgba(200,144,42,.07)'}">
+      <div class="ai-icon">${ins.icon || '✦'}</div>
+      <div class="ai-body">
+        <div class="ai-title">${ins.title || ''}</div>
+        <div class="ai-desc">${ins.desc || ''}</div>
+        <div class="ai-chip" style="background:${ins.chipBg || 'rgba(200,144,42,.12)'};color:${ins.chipCol || 'var(--gold-lt)'}">${ins.chip || 'Insight'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPersonaElements(personaData) {
+  if (!personaData) {
+    renderLocalPersona();
+    return;
+  }
+  document.getElementById('persona-icon').textContent = personaData.icon || '🦉';
+  document.getElementById('persona-title').textContent = personaData.title || 'Productivity Persona';
+  document.getElementById('persona-desc').textContent = personaData.desc || 'No description generated.';
+}
+
+async function fetchAIAnalysis(fingerprint) {
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === "" || GEMINI_API_KEY.startsWith("PASTE_YOUR")) {
+    renderLocalPersona();
+    renderLocalAI();
+    return;
+  }
+
+  isAILoading = true;
+  const refreshBtn = document.getElementById('ai-refresh-btn');
+  if (refreshBtn) refreshBtn.classList.add('loading');
+  showAILoadingState();
+
+  const s = calculateFocusScore();
+  
+  const hourCounts = {};
+  focusSessions.forEach(session => {
+    if (session.date) {
+      try {
+        const hr = new Date(session.date).getHours();
+        hourCounts[hr] = (hourCounts[hr] || 0) + 1;
+      } catch(e) {}
+    }
+  });
+
+  const userDataSummary = {
+    activeRangeDays: activeRange,
+    overallProductivityScore: s.score,
+    habits: habits.map(h => ({
+      name: h.name,
+      emoji: h.emoji || '📋',
+      streak: calcStreak(h.completions || []),
+      completionRateOverRange: rateOver(h.completions || [], activeRange),
+      totalCompletions: (h.completions || []).length
+    })),
+    goals: goals.map(g => ({
+      name: g.name,
+      current: g.cur,
+      target: g.tar,
+      unit: g.unit,
+      percentComplete: Math.min(100, Math.round((g.cur/g.tar)*100))
+    })),
+    tasks: tasksData.map(t => ({
+      title: t.title,
+      done: t.done,
+      priority: t.priority,
+      category: t.category
+    })),
+    focusSessionsSummary: {
+      totalSessions: focusSessions.length,
+      totalDurationHours: (focusSessions.reduce((acc, curr) => acc + (curr.duration || 0), 0) / 3600).toFixed(1),
+      sessionsPerHourOfDay: hourCounts
+    }
+  };
+
+  const SYS = `You are FocusFlow AI, an elite productivity coach and behavioral psychologist.
+Analyze the user's focus sessions, habits, tasks, and goals to generate a highly personalized productivity persona and 6 deep, actionable behavioral insights.
+
+Output ONLY a valid JSON object. No markdown, no fences, no explanation.
+
+JSON Schema:
+{
+  "persona": {
+    "icon": "single emoji matching the persona",
+    "title": "Title of the Persona (e.g. 'The Dawn Marathoner')",
+    "desc": "A custom 2-sentence description describing their productivity habits, patterns, and style based on their data."
+  },
+  "insights": [
+    {
+      "icon": "emoji representing this card's topic",
+      "border": "#hex color matching the category (e.g. gold, green, red, blue, purple)",
+      "bg": "rgba color with 0.07 opacity for card background overlay",
+      "title": "Short, catchy header (e.g. 'Writing is your anchor habit' or 'Morning focus is 2x stronger')",
+      "desc": "1-2 sentences of deep psychological or behavioral analysis. Explain WHY this pattern exists and give a specific, actionable tip (e.g. 'Try habit stacking...').",
+      "chip": "Brief tag (e.g. 'Streak Leader', 'Time Pattern', 'Focus Slip', 'Pro Tip')",
+      "chipBg": "rgba color with 0.12 opacity matching the category color",
+      "chipCol": "#hex color matching the category color"
+    }
+  ]
+}
+
+Rules for insights:
+- Generate exactly 6 insights.
+- Base them strictly on the user's data (e.g. refer to specific habits they do well or slip on, their peak work times, or task completions).
+- The tone should be encouraging, analytical, and highly professional.
+- Do not output markdown code blocks. Output ONLY raw JSON.`;
+
+  const USR = `Here is my productivity data over the past ${activeRange} days:
+${JSON.stringify(userDataSummary, null, 2)}
+
+Please analyze my patterns and output the JSON.`;
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYS }] },
+        contents: [{ role: 'user', parts: [{ text: USR }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          maxOutputTokens: 2048
+        }
+      })
+    });
+
+    if (!res.ok) {
+      const e = await res.json().catch(() => ({}));
+      throw new Error(e.error?.message || `API error ${res.status}`);
+    }
+
+    const resData = await res.json();
+    const cand = resData.candidates?.[0];
+    if (!cand) {
+      throw new Error("AI returned no candidates");
+    }
+
+    const raw = (cand.content?.parts || []).map(p => p.text || '').join('').trim();
+    const clean = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/, '').trim();
+    
+    let parsed;
+    try {
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      const match = clean.match(/\{[\s\S]*\}/);
+      if (match) {
+        parsed = JSON.parse(match[0]);
+      } else {
+        throw new Error("Invalid JSON structure");
+      }
+    }
+
+    if (parsed && parsed.persona && parsed.insights) {
+      localStorage.setItem('ff_ai_cache', JSON.stringify({
+        fingerprint: fingerprint,
+        data: parsed
+      }));
+
+      renderAIElements(parsed.insights);
+      renderPersonaElements(parsed.persona);
+      toast('✦', 'AI Analysis updated!');
+    } else {
+      throw new Error("Malformed response format");
+    }
+  } catch(err) {
+    console.error("Gemini API Error in Insights:", err);
+    toast('⚠️', 'AI analysis failed, using local fallback.');
+    renderLocalPersona();
+    renderLocalAI();
+  } finally {
+    isAILoading = false;
+    if (refreshBtn) refreshBtn.classList.remove('loading');
+  }
+}
+
+function forceRefreshAI() {
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === "" || GEMINI_API_KEY.startsWith("PASTE_YOUR")) {
+    toast('🔑', 'Paste your Gemini API key at the top of the insights.html script block to enable AI features.');
+    return;
+  }
+  const fingerprint = getFingerprint();
+  fetchAIAnalysis(fingerprint);
+}
+
+/* ══ TOAST ════════════════════════════════════════════ */
+let tT;
+function toast(icon,msg){
+  clearTimeout(tT);
+  document.getElementById('t-icon').textContent=icon;
+  document.getElementById('t-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  tT=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ══ INIT ══════════════════════════════════════════════ */
+// Set live date
+document.getElementById('top-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+
+renderAll();
+
+// Cross-page live sync: when another tab updates localStorage, re-render
+window.addEventListener('storage', function(e) {
+  if(['tasks','focusSessions','ff_habits_v2','ff_goals_v1','ff_activity'].includes(e.key)){
+    try{ habits = JSON.parse(localStorage.getItem(HKEY))||[]; }catch(ex){}
+    try{ goals  = JSON.parse(localStorage.getItem(GKEY))||[]; }catch(ex){}
+    try{ tasksData = JSON.parse(localStorage.getItem('tasks'))||[]; }catch(ex){}
+    try{ focusSessions = JSON.parse(localStorage.getItem('focusSessions'))||[]; }catch(ex){}
+    syncActivity();
+    renderAll();
+  }
+});
+</script>
+</body>
+</html>

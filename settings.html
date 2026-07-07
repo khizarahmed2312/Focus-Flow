@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en" class="page-init">
+<head>
+<script>(function(){const t=localStorage.getItem('ff_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FocusFlow â€“ Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #0e0d0b;
+  --surface: #161410;
+  --card:    #1c1a15;
+  --card2:   #211f19;
+  --border:  #2a2620;
+  --border2: #332e24;
+  --gold:    #d4a843;
+  --gold-lt: #e8c067;
+  --gold-dk: #8a6a20;
+  --text:    #f0ead8;
+  --muted:   #8a8070;
+  --muted2:  #5a5040;
+  --green:   #27ae60;
+  --red:     #e74c3c;
+  --blue:    #e67e22;
+  --orange:  #e67e22;
+  --purple:  #9b59b6;
+  --mono:    'JetBrains Mono', monospace;
+  --sans:    'Inter', sans-serif;
+  --sw:      228px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* Sidebar styles loaded dynamically from sidebar.html */
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+.main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100vh;
+  padding: 28px 28px 60px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+  margin-left: var(--sw);
+  transition: opacity .4s ease, transform .4s ease;
+}
+
+html.page-init .main { opacity: 0; transform: translateY(12px); }
+html.page-ready .main { opacity: 1; transform: translateY(0); }
+
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-title { font-size: 26px; font-weight: 700; }
+.page-title span { color: var(--gold); }
+.page-sub   { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+.header-btns { display: flex; gap: 8px; align-items: center; }
+.hbtn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: none; transition: all .2s; letter-spacing: .03em;
+}
+.hbtn.outline { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+.hbtn.outline:hover { border-color: var(--gold-dk); color: var(--gold); }
+.hbtn.primary { background: linear-gradient(135deg, var(--gold-dk), var(--gold)); color: var(--bg); }
+.hbtn.primary:hover { filter: brightness(1.1); }
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.panel-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.panel-title {
+  font-size: 10px; font-weight: 600; letter-spacing: .1em;
+  color: var(--muted); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px;
+}
+.panel-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+.form-group {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.form-group label {
+  font-size: 11px; color: var(--muted); font-weight: 500;
+}
+.add-input, .add-select {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 12px;
+  font-size: 13px; color: var(--text); font-family: var(--sans);
+  outline: none; transition: border-color .2s;
+  width: 100%;
+}
+.add-input:focus, .add-select:focus { border-color: var(--gold-dk); }
+.add-input::placeholder { color: var(--muted2); }
+
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 18px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 10px 20px rgba(0,0,0,.4);
+  transform: translateY(100px); opacity: 0; transition: all .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 1000;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 16px; }
+.toast-body { font-size: 13px; font-weight: 500; }
+
+input[type="checkbox"] {
+  accent-color: var(--orange);
+  cursor: pointer;
+}
+
+/* Light theme overrides */
+:root[data-theme="light"] {
+  --bg: #f9f7f2;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card2: #f2efe9;
+  --border: #e0dcd3;
+  --border2: #d1ccbf;
+  --gold: #d4a843;
+  --gold-lt: #e8c067;
+  --gold-dk: #8a6a20;
+  --text: #2a2518;
+  --muted: #5a5040;
+  --muted2: #8a8070;
+  --blue: #e67e22;
+}
+</style>
+</head>
+<body>
+<!-- SIDEBAR SLOT (jQuery will inject sidebar.html here) -->
+<div id="sidebar"></div>
+
+<main class="main">
+  <div class="page-header">
+    <div>
+      <div class="page-title">User <span>Profile</span> & Settings</div>
+      <div class="page-sub">Manage your preferences, goals, and AI configurations.</div>
+    </div>
+    <div class="header-btns">
+      <div id="autosave-indicator" style="font-size:11px; color:var(--muted); margin-right:8px; opacity:0; transition:opacity 0.3s;">Saving...</div>
+      <button class="hbtn outline" onclick="resetProfile()">Reset to Defaults</button>
+      <button class="hbtn primary" onclick="saveAll()">Save Profile</button>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- LEFT COLUMN -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      
+      <!-- PERSONAL INFO -->
+      <div class="panel">
+        <div class="panel-hd"><div class="panel-title"><div class="dot"></div>Personal Information</div></div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="personal-fullName" class="add-input" placeholder="e.g. Ahmad Hassan" onchange="autoSave()"/>
+        </div>
+        <div class="form-group">
+          <label>Nickname (Optional)</label>
+          <input type="text" id="personal-nickname" class="add-input" placeholder="e.g. Ahmad" onchange="autoSave()"/>
+        </div>
+        <div class="form-group">
+          <label>Email (Optional)</label>
+          <input type="email" id="personal-email" class="add-input" placeholder="e.g. ahmad@example.com" onchange="autoSave()"/>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Age</label>
+            <input type="number" id="personal-age" class="add-input" placeholder="e.g. 25" onchange="autoSave()"/>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Gender (Optional)</label>
+            <input type="text" id="personal-gender" class="add-input" placeholder="e.g. Male" onchange="autoSave()"/>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Country</label>
+            <input type="text" id="personal-country" class="add-input" placeholder="e.g. United Kingdom" onchange="autoSave()"/>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Time Zone</label>
+            <select id="personal-timeZone" class="add-select" onchange="autoSave()">
+              <option value="UTC">UTC</option>
+              <option value="EST">EST</option>
+              <option value="PST">PST</option>
+              <option value="GMT">GMT</option>
+              <option value="Asia/Karachi">Asia/Karachi</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEARNING / WORK STYLE -->
+      <div class="panel">
+        <div class="panel-hd"><div class="panel-title"><div class="dot"></div>Learning & Work Style</div></div>
+        <div class="form-group">
+          <label>Preferred Learning Style</label>
+          <select id="style-learningStyle" class="add-select" onchange="autoSave()">
+            <option value="Visual">Visual</option>
+            <option value="Reading">Reading</option>
+            <option value="Practice">Practice</option>
+            <option value="Mixed">Mixed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Task Difficulty</label>
+          <select id="style-taskDifficulty" class="add-select" onchange="autoSave()">
+            <option value="Easy">Easy (Quick wins)</option>
+            <option value="Medium">Medium (Balanced)</option>
+            <option value="Hard">Hard (Deep focus)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Motivation Style</label>
+          <select id="style-motivationStyle" class="add-select" onchange="autoSave()">
+            <option value="Gentle">Gentle (Encouraging)</option>
+            <option value="Balanced">Balanced</option>
+            <option value="Challenging">Challenging (Tough love)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Reminder Preference</label>
+          <select id="style-reminderPreference" class="add-select" onchange="autoSave()">
+            <option value="Minimal">Minimal</option>
+            <option value="Standard">Standard</option>
+            <option value="Frequent">Frequent</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- APP SETTINGS -->
+      <div class="panel">
+        <div class="panel-hd"><div class="panel-title"><div class="dot"></div>Application Settings</div></div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Theme</label>
+            <select id="app-theme" class="add-select" onchange="autoSave()">
+              <option value="dark">Dark Theme</option>
+              <option value="light">Light Theme</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Quote Vibe (Sidebar)</label>
+            <select id="app-quoteStyle" class="add-select" onchange="autoSave()">
+              <option value="stoic">Stoic (Discipline)</option>
+              <option value="zen">Zen (Mindfulness)</option>
+              <option value="builder">Builder (Tech/Action)</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Language</label>
+            <select id="app-language" class="add-select" onchange="autoSave()">
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Date Format</label>
+            <select id="app-dateFormat" class="add-select" onchange="autoSave()">
+              <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+              <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Time Format</label>
+            <select id="app-timeFormat" class="add-select" onchange="autoSave()">
+              <option value="12h">12-hour (AM/PM)</option>
+              <option value="24h">24-hour</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; margin-top:6px;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="app-notifications" onchange="autoSave()" /> Enable Notifications
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="app-sounds" onchange="autoSave()" /> Enable Sounds
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="app-autoSave" onchange="autoSave()" /> Auto Save
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- PRODUCTIVITY PROFILE -->
+      <div class="panel">
+        <div class="panel-hd"><div class="panel-title"><div class="dot"></div>Productivity Profile</div></div>
+        <div class="form-group">
+          <label>Primary Goal</label>
+          <input type="text" id="prod-primaryGoal" class="add-input" placeholder="e.g. Learn Full-Stack Development" onchange="autoSave()"/>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Goal Category</label>
+            <select id="prod-goalCategory" class="add-select" onchange="autoSave()">
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Personal Development">Personal Development</option>
+              <option value="Business">Business</option>
+              <option value="Coding">Coding</option>
+              <option value="Language Learning">Language Learning</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Skill Level</label>
+            <select id="prod-skillLevel" class="add-select" onchange="autoSave()">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Target Deadline</label>
+          <input type="date" id="prod-targetDeadline" class="add-input" onchange="autoSave()"/>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Daily Available Hours</label>
+            <input type="number" id="prod-dailyHours" class="add-input" placeholder="e.g. 4" onchange="autoSave()"/>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Preferred Working Hours</label>
+            <select id="prod-preferredWorkingHours" class="add-select" onchange="autoSave()">
+              <option value="Morning">Morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="Evening">Evening</option>
+              <option value="Night">Night</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Pref. Session Length (min)</label>
+            <input type="number" id="prod-preferredSessionLength" class="add-input" placeholder="e.g. 50" onchange="autoSave()"/>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Pref. Break Length (min)</label>
+            <input type="number" id="prod-preferredBreakLength" class="add-input" placeholder="e.g. 10" onchange="autoSave()"/>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Preferred Working Days</label>
+            <input type="text" id="prod-preferredWorkingDays" class="add-input" placeholder="e.g. Mon-Fri" onchange="autoSave()"/>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Max Tasks Per Day</label>
+            <input type="number" id="prod-maxTasksPerDay" class="add-input" placeholder="e.g. 5" onchange="autoSave()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI PREFERENCES -->
+      <div class="panel" style="border-color:var(--gold-dk);">
+        <div class="panel-hd"><div class="panel-title"><div class="dot"></div>AI Preferences</div></div>
+        <div class="form-group">
+          <label>Planning Style</label>
+          <select id="ai-planningStyle" class="add-select" onchange="autoSave()">
+            <option value="Relaxed">Relaxed</option>
+            <option value="Balanced">Balanced</option>
+            <option value="Aggressive">Aggressive</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1">
+            <label>Preferred Task Duration</label>
+            <input type="text" id="ai-preferredTaskDuration" class="add-input" placeholder="e.g. 1h" onchange="autoSave()"/>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label>Pref. Daily Tasks</label>
+            <input type="number" id="ai-preferredDailyTasks" class="add-input" placeholder="e.g. 5" onchange="autoSave()"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Focus Priority</label>
+          <select id="ai-focusPriority" class="add-select" onchange="autoSave()">
+            <option value="Speed">Speed</option>
+            <option value="Consistency">Consistency</option>
+            <option value="Deep Learning">Deep Learning</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:12px; margin-top:6px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer; width:45%;">
+            <input type="checkbox" id="ai-generateWeekendTasks" onchange="autoSave()" /> Generate Weekend Tasks
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer; width:45%;">
+            <input type="checkbox" id="ai-includeRevision" onchange="autoSave()" /> Include Revision Sessions
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer; width:45%;">
+            <input type="checkbox" id="ai-includeBreaks" onchange="autoSave()" /> Include Break Suggestions
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; cursor:pointer; width:45%;">
+            <input type="checkbox" id="ai-coaching" onchange="autoSave()" /> AI Productivity Coaching
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <div class="toast-body" id="toastMsg">Saved successfully!</div>
+</div>
+<script src="javascript/jquery-3.7.1.js"></script>
+<script>
+/**
+ * store.js - Shared Application State for FocusFlow
+ * Handles local storage persistence and user isolation.
+ */
+
+const Store = (function() {
+  const CURRENT_USER_KEY = 'ff_current_user';
+  
+  // Default user if none exists
+  if (!localStorage.getItem(CURRENT_USER_KEY)) {
+    localStorage.setItem(CURRENT_USER_KEY, 'Ahmad');
+  }
+
+  function getCurrentUser() {
+    return localStorage.getItem(CURRENT_USER_KEY);
+  }
+
+  function setCurrentUser(username) {
+    localStorage.setItem(CURRENT_USER_KEY, username);
+    window.dispatchEvent(new Event('ff_user_changed'));
+  }
+
+  function getKey(type) {
+    if (type === 'tasks') return 'tasks';
+    if (type === 'sessions') return 'focusSessions';
+    if (type === 'habits') return 'ff_habits_v2';
+    if (type === 'goals') return 'ff_goals_v1';
+    if (type === 'profile') return 'ff_profile';
+    return `ff_${type}`;
+  }
+
+  // --- TASKS ---
+  function getTasks() {
+    const data = localStorage.getItem(getKey('tasks'));
+    return data ? JSON.parse(data) : [];
+  }
+
+  // Cross-page sync trigger
+  function saveTasks(tasks) {
+    localStorage.setItem(getKey('tasks'), JSON.stringify(tasks));
+    window.dispatchEvent(new Event('ff_tasks_updated'));
+  }
+
+  function addTask(task) {
+    const tasks = getTasks();
+    task.id = Date.now() + Math.floor(Math.random() * 1000);
+    tasks.unshift(task);
+    saveTasks(tasks);
+    return task;
+  }
+
+  function updateTask(taskId, updates) {
+    const tasks = getTasks();
+    const index = tasks.findIndex(t => t.id === taskId);
+    if (index !== -1) {
+      tasks[index] = { ...tasks[index], ...updates };
+      saveTasks(tasks);
+
+      // Trigger Goal/Milestone notifications based on task completion
+      if (updates.done === true) {
+        const allTasks = getTasks();
+        const doneTasks = allTasks.filter(t => t.done);
+        const pendingTasks = allTasks.length - doneTasks.length;
+        
+        if (allTasks.length > 0 && pendingTasks === 0) {
+          notify("Goal Completed! 🏆", "You have finished all your scheduled tasks!", "success");
+        } else if (doneTasks.length > 0 && doneTasks.length % 5 === 0) {
+          notify("Milestone Reached! 🌟", `You just completed ${doneTasks.length} tasks. Keep it up!`, "success");
+        }
+      }
+    }
+  }
+
+  function deleteTask(taskId) {
+    let tasks = getTasks();
+    tasks = tasks.filter(t => t.id !== taskId);
+    saveTasks(tasks);
+  }
+
+  // --- GOALS ---
+  function getGoals() {
+    const data = localStorage.getItem(getKey('goals'));
+    return data ? JSON.parse(data) : [];
+  }
+  function saveGoals(goals) {
+    localStorage.setItem(getKey('goals'), JSON.stringify(goals));
+  }
+
+  // --- FOCUS SESSIONS ---
+  function getFocusSessions() {
+    const data = localStorage.getItem(getKey('sessions'));
+    return data ? JSON.parse(data) : [];
+  }
+  function addFocusSession(session) {
+    const sessions = getFocusSessions();
+    session.id = Date.now();
+    sessions.push(session);
+    localStorage.setItem(getKey('sessions'), JSON.stringify(sessions));
+  }
+
+  // --- ANALYTICS ---
+  function getAnalytics() {
+    const data = localStorage.getItem(getKey('analytics'));
+    return data ? JSON.parse(data) : { focusHours: 0, streak: 0 };
+  }
+  function saveAnalytics(analytics) {
+    localStorage.setItem(getKey('analytics'), JSON.stringify(analytics));
+  }
+
+  // --- CALENDAR ---
+  function getCalendarEvents() {
+    const data = localStorage.getItem(getKey('calendar'));
+    return data ? JSON.parse(data) : [];
+  }
+  function saveCalendarEvents(events) {
+    localStorage.setItem(getKey('calendar'), JSON.stringify(events));
+  }
+
+  // --- PROFILE & SETTINGS ---
+  const defaultProfile = {
+    personal: {
+      fullName: localStorage.getItem('ff_user_name') || "Ahmad Hassan",
+      nickname: "",
+      email: "",
+      age: "",
+      gender: "",
+      country: "",
+      timeZone: "UTC"
+    },
+    productivity: {
+      primaryGoal: "",
+      goalCategory: "Study",
+      skillLevel: "Intermediate",
+      targetDeadline: "",
+      dailyHours: 4,
+      preferredWorkingHours: "Morning",
+      preferredSessionLength: 25,
+      preferredBreakLength: 5,
+      preferredWorkingDays: "Mon-Fri",
+      maxTasksPerDay: 5
+    },
+    style: {
+      learningStyle: "Mixed",
+      taskDifficulty: "Medium",
+      motivationStyle: "Balanced",
+      reminderPreference: "Standard"
+    },
+    aiPrefs: {
+      planningStyle: "Balanced",
+      generateWeekendTasks: false,
+      preferredTaskDuration: "1h",
+      preferredDailyTasks: 5,
+      includeRevision: true,
+      includeBreaks: true,
+      focusPriority: "Consistency",
+      coaching: true
+    },
+    app: {
+      theme: localStorage.getItem('ff_theme') || "dark",
+      quoteStyle: localStorage.getItem('ff_quote_style') || "stoic",
+      notifications: true,
+      sounds: true,
+      autoSave: true,
+      language: "English",
+      timeFormat: "12h",
+      dateFormat: "MM/DD/YYYY"
+    }
+  };
+
+  function getProfile() {
+    const data = localStorage.getItem(getKey('profile'));
+    if (!data) return defaultProfile;
+    // Merge deeply with default profile in case new keys were added
+    const parsed = JSON.parse(data);
+    return {
+      personal: { ...defaultProfile.personal, ...(parsed.personal || {}) },
+      productivity: { ...defaultProfile.productivity, ...(parsed.productivity || {}) },
+      style: { ...defaultProfile.style, ...(parsed.style || {}) },
+      aiPrefs: { ...defaultProfile.aiPrefs, ...(parsed.aiPrefs || {}) },
+      app: { ...defaultProfile.app, ...(parsed.app || {}) }
+    };
+  }
+
+  // --- HABITS ---
+  function getHabits() {
+    return JSON.parse(localStorage.getItem(getKey('habits'))) || [];
+  }
+
+  function saveHabits(habits) {
+    localStorage.setItem(getKey('habits'), JSON.stringify(habits));
+    window.dispatchEvent(new Event('ff_habits_updated'));
+  }
+
+  function addHabit(habit) {
+    const habits = getHabits();
+    habit.id = habit.id || Date.now().toString();
+    habit.createdAt = habit.createdAt || new Date().toISOString();
+    habit.datesDone = habit.datesDone || [];
+    habits.push(habit);
+    saveHabits(habits);
+  }
+
+  function updateHabit(id, updates) {
+    const habits = getHabits();
+    const index = habits.findIndex(h => h.id === id);
+    if (index !== -1) {
+      habits[index] = { ...habits[index], ...updates };
+      saveHabits(habits);
+    }
+  }
+
+  // Cross-page habits deleted trigger
+  function deleteHabit(id) {
+    let habits = getHabits();
+    habits = habits.filter(h => h.id !== id);
+    saveHabits(habits);
+  }
+
+  function saveProfile(profile) {
+    localStorage.setItem(getKey('profile'), JSON.stringify(profile));
+    
+    // Sync settings globally to local storage
+    if (profile.personal && profile.personal.fullName) {
+      localStorage.setItem('ff_user_name', profile.personal.fullName);
+    }
+    if (profile.app && profile.app.theme) {
+      localStorage.setItem('ff_theme', profile.app.theme);
+    }
+    if (profile.app && profile.app.quoteStyle) {
+      localStorage.setItem('ff_quote_style', profile.app.quoteStyle);
+    }
+    if (profile.productivity) {
+      const focus = profile.productivity.preferredSessionLength || 25;
+      const short = profile.productivity.preferredBreakLength || 5;
+      localStorage.setItem('pomSettings', JSON.stringify({
+        focus: focus,
+        short: short,
+        long: 15,
+        sessions: 4
+      }));
+    }
+    
+    window.dispatchEvent(new Event('ff_profile_updated'));
+  }
+
+  // --- THEME ---
+  function applyTheme() {
+    const theme = localStorage.getItem('ff_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+
+  // --- NOTIFICATIONS & SOUNDS ---
+  function requestNotificationPermission() {
+    if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+      Notification.requestPermission();
+    }
+  }
+
+  function playSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime); // A5
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) {
+      console.log('Audio disabled or not supported');
+    }
+  }
+
+  function notify(title, body, type="info") {
+    const p = getProfile();
+    
+    if (p.app.sounds) {
+      playSound();
+    }
+
+    if (p.app.notifications) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body: body });
+      } else {
+        requestNotificationPermission();
+      }
+    }
+
+    // Trigger UI Toast globally
+    const toast = document.getElementById('toast');
+    if (toast) {
+      let icon = "🔔";
+      if (type === "success") icon = "✅";
+      if (type === "focus") icon = "🔥";
+      if (type === "break") icon = "☕";
+      
+      const tIcon = document.getElementById('toastIcon');
+      const tMsg = document.getElementById('toastMsg');
+      if (tIcon) tIcon.textContent = icon;
+      if (tMsg) tMsg.textContent = title;
+      
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+  }
+
+  // Listen for profile changes to apply theme instantly
+  window.addEventListener('ff_profile_updated', applyTheme);
+
+  // Initialize theme and permissions on load
+  if (typeof window !== 'undefined') {
+    setTimeout(() => {
+      applyTheme();
+      const p = getProfile();
+      if (p.app.notifications) {
+        requestNotificationPermission();
+      }
+
+      // Task Due Today Notification (Once per session)
+      if (!sessionStorage.getItem('ff_notified_today')) {
+        const today = new Date().toISOString().split('T')[0];
+        const dueTasks = getTasks().filter(t => t.due === today && !t.done);
+        if (dueTasks.length > 0) {
+          setTimeout(() => {
+            notify("Tasks Due Today", `You have ${dueTasks.length} task(s) due today!`, "info");
+          }, 2000);
+        }
+        sessionStorage.setItem('ff_notified_today', 'true');
+      }
+    }, 50);
+  }
+
+  return {
+    getCurrentUser,
+    setCurrentUser,
+    
+    getTasks,
+    saveTasks,
+    addTask,
+    updateTask,
+    deleteTask,
+
+    getGoals,
+    saveGoals,
+
+    getFocusSessions,
+    addFocusSession,
+
+    getAnalytics,
+    saveAnalytics,
+
+    getCalendarEvents,
+    saveCalendarEvents,
+
+    getProfile,
+    saveProfile,
+
+    getHabits,
+    saveHabits,
+    addHabit,
+    updateHabit,
+    deleteHabit,
+
+    notify,
+    applyTheme
+  };
+})();
+
+// Assign to window for global access
+window.Store = Store;
+
+</script>
+<script>
+/**
+ * utils.js - Reusable Utility Functions
+ */
+
+const Utils = {
+  formatDate: function(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${parseInt(d)} ${months[parseInt(m)-1]}`;
+  },
+
+  isOverdue: function(task) {
+    if (!task.due || task.done) return false;
+    const today = new Date().toISOString().split('T')[0];
+    return task.due < today;
+  },
+
+  isToday: function(dateStr) {
+    if (!dateStr) return false;
+    const today = new Date().toISOString().split('T')[0];
+    return dateStr === today;
+  },
+
+  generateId: function() {
+    return Date.now() + Math.floor(Math.random() * 1000);
+  }
+};
+
+window.Utils = Utils;
+
+</script>
+<script>
+  // DOM ready
+  document.documentElement.classList.add('page-init');
+  $(function(){
+    $("#sidebar").load("sidebar.html", function(){
+      setTimeout(function(){
+        document.documentElement.classList.add('page-ready');
+        document.documentElement.classList.remove('page-init');
+      }, 20);
+      const current = window.location.pathname.split('/').pop() || 'settings.html';
+      $("#sidebar .ni, #sidebar .sb-set").each(function(){
+        if ($(this).attr('href') === current) $(this).addClass('on');
+        else $(this).removeClass('on');
+      });
+      loadProfile();
+    });
+  });
+
+  // UI Toast
+  let toastTimer;
+  function showToast(icon, msg) {
+    const el = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // Load from store.js
+  function loadProfile() {
+    const p = Store.getProfile();
+    
+    // Personal
+    $('#personal-fullName').val(p.personal.fullName || '');
+    $('#personal-nickname').val(p.personal.nickname || '');
+    $('#personal-email').val(p.personal.email || '');
+    $('#personal-age').val(p.personal.age || '');
+    $('#personal-gender').val(p.personal.gender || '');
+    $('#personal-country').val(p.personal.country || '');
+    $('#personal-timeZone').val(p.personal.timeZone || 'UTC');
+
+    // Productivity
+    $('#prod-primaryGoal').val(p.productivity.primaryGoal || '');
+    $('#prod-goalCategory').val(p.productivity.goalCategory || 'Study');
+    $('#prod-skillLevel').val(p.productivity.skillLevel || 'Intermediate');
+    $('#prod-targetDeadline').val(p.productivity.targetDeadline || '');
+    $('#prod-dailyHours').val(p.productivity.dailyHours || '');
+    $('#prod-preferredWorkingHours').val(p.productivity.preferredWorkingHours || 'Morning');
+    $('#prod-preferredSessionLength').val(p.productivity.preferredSessionLength || '');
+    $('#prod-preferredBreakLength').val(p.productivity.preferredBreakLength || '');
+    $('#prod-preferredWorkingDays').val(p.productivity.preferredWorkingDays || '');
+    $('#prod-maxTasksPerDay').val(p.productivity.maxTasksPerDay || '');
+
+    // Style
+    $('#style-learningStyle').val(p.style.learningStyle || 'Mixed');
+    $('#style-taskDifficulty').val(p.style.taskDifficulty || 'Medium');
+    $('#style-motivationStyle').val(p.style.motivationStyle || 'Balanced');
+    $('#style-reminderPreference').val(p.style.reminderPreference || 'Standard');
+
+    // AI
+    $('#ai-planningStyle').val(p.aiPrefs.planningStyle || 'Balanced');
+    $('#ai-generateWeekendTasks').prop('checked', !!p.aiPrefs.generateWeekendTasks);
+    $('#ai-preferredTaskDuration').val(p.aiPrefs.preferredTaskDuration || '');
+    $('#ai-preferredDailyTasks').val(p.aiPrefs.preferredDailyTasks || '');
+    $('#ai-includeRevision').prop('checked', !!p.aiPrefs.includeRevision);
+    $('#ai-includeBreaks').prop('checked', !!p.aiPrefs.includeBreaks);
+    $('#ai-focusPriority').val(p.aiPrefs.focusPriority || 'Consistency');
+    $('#ai-coaching').prop('checked', !!p.aiPrefs.coaching);
+
+    // App
+    $('#app-theme').val(p.app.theme || 'dark');
+    $('#app-quoteStyle').val(p.app.quoteStyle || 'stoic');
+    $('#app-language').val(p.app.language || 'English');
+    $('#app-dateFormat').val(p.app.dateFormat || 'MM/DD/YYYY');
+    $('#app-timeFormat').val(p.app.timeFormat || '12h');
+    $('#app-notifications').prop('checked', !!p.app.notifications);
+    $('#app-sounds').prop('checked', !!p.app.sounds);
+    $('#app-autoSave').prop('checked', !!p.app.autoSave);
+  }
+
+  // Construct object from UI
+  function constructProfile() {
+    return {
+      personal: {
+        fullName: $('#personal-fullName').val(),
+        nickname: $('#personal-nickname').val(),
+        email: $('#personal-email').val(),
+        age: $('#personal-age').val(),
+        gender: $('#personal-gender').val(),
+        country: $('#personal-country').val(),
+        timeZone: $('#personal-timeZone').val()
+      },
+      productivity: {
+        primaryGoal: $('#prod-primaryGoal').val(),
+        goalCategory: $('#prod-goalCategory').val(),
+        skillLevel: $('#prod-skillLevel').val(),
+        targetDeadline: $('#prod-targetDeadline').val(),
+        dailyHours: Number($('#prod-dailyHours').val()) || 0,
+        preferredWorkingHours: $('#prod-preferredWorkingHours').val(),
+        preferredSessionLength: Number($('#prod-preferredSessionLength').val()) || 0,
+        preferredBreakLength: Number($('#prod-preferredBreakLength').val()) || 0,
+        preferredWorkingDays: $('#prod-preferredWorkingDays').val(),
+        maxTasksPerDay: Number($('#prod-maxTasksPerDay').val()) || 0
+      },
+      style: {
+        learningStyle: $('#style-learningStyle').val(),
+        taskDifficulty: $('#style-taskDifficulty').val(),
+        motivationStyle: $('#style-motivationStyle').val(),
+        reminderPreference: $('#style-reminderPreference').val()
+      },
+      aiPrefs: {
+        planningStyle: $('#ai-planningStyle').val(),
+        generateWeekendTasks: $('#ai-generateWeekendTasks').is(':checked'),
+        preferredTaskDuration: $('#ai-preferredTaskDuration').val(),
+        preferredDailyTasks: Number($('#ai-preferredDailyTasks').val()) || 0,
+        includeRevision: $('#ai-includeRevision').is(':checked'),
+        includeBreaks: $('#ai-includeBreaks').is(':checked'),
+        focusPriority: $('#ai-focusPriority').val(),
+        coaching: $('#ai-coaching').is(':checked')
+      },
+      app: {
+        theme: $('#app-theme').val(),
+        quoteStyle: $('#app-quoteStyle').val(),
+        language: $('#app-language').val(),
+        dateFormat: $('#app-dateFormat').val(),
+        timeFormat: $('#app-timeFormat').val(),
+        notifications: $('#app-notifications').is(':checked'),
+        sounds: $('#app-sounds').is(':checked'),
+        autoSave: $('#app-autoSave').is(':checked')
+      }
+    };
+  }
+
+  // Save Handlers
+  function saveAll() {
+    const p = constructProfile();
+    Store.saveProfile(p);
+    // Apply theme instantly
+    document.documentElement.setAttribute('data-theme', p.app.theme);
+    showToast('✅', 'Profile saved successfully!');
+  }
+
+  let saveTimeout;
+  function autoSave() {
+    if (!$('#app-autoSave').is(':checked')) return;
+    
+    const ind = document.getElementById('autosave-indicator');
+    ind.style.opacity = '1';
+    
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => {
+      const p = constructProfile();
+      Store.saveProfile(p);
+      
+      // Apply theme instantly on settings page
+      document.documentElement.setAttribute('data-theme', p.app.theme);
+      
+      ind.style.opacity = '0';
+    }, 1000);
+  }
+
+  function resetProfile() {
+    if (confirm("Are you sure you want to reset your profile to defaults?")) {
+      localStorage.removeItem('ff_profile');
+      loadProfile();
+      Store.saveProfile(constructProfile()); // re-save defaults
+      document.documentElement.setAttribute('data-theme', $('#app-theme').val());
+      showToast('🔄', 'Profile reset to defaults');
+    }
+  }
+
+</script>
+</body>
+</html>

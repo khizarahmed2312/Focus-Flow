@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="en" class="page-init">
+<head>
+<script>(function(){const t=localStorage.getItem('ff_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FocusFlow – Focus Session</title>
+<script>
+  if (!sessionStorage.getItem('ff_welcomed')) {
+    window.location.href = 'welcome.html';
+  }
+</script>
+<meta name="description" content="FocusFlow helps you achieve deep focus with Pomodoro timer, ambient sounds, AI coaching, and achievement tracking.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #0e0d0b;
+    --surface:  #161410;
+    --card:     #1c1a15;
+    --card2:    #211f19;
+    --border:   #2a2620;
+    --border2:  #332e24;
+    --gold:     #d4a843;
+    --gold-lt:  #e8c067;
+    --gold-dk:  #8a6a20;
+    --gold-dim: #3a2f14;
+    --text:     #f0ead8;
+    --muted:    #8a8070;
+    --muted2:   #5a5040;
+    --red:      #c0392b;
+    --green:    #27ae60;
+    --blue:     #e67e22;
+    --orange:   #e67e22;
+    --mono:     'JetBrains Mono', monospace;
+    --sans:     'Inter', sans-serif;
+    --sw:       228px;
+  }
+  :root[data-theme="light"] {
+    --bg:       #f9f7f2;
+    --surface:  #ffffff;
+    --card:     #ffffff;
+    --card2:    #f2efe9;
+    --border:   #e0dcd3;
+    --border2:  #d1ccbf;
+    --gold:     #d4a843;
+    --gold-lt:  #e8c067;
+    --gold-dk:  #8a6a20;
+    --gold-dim: #f5eedf;
+    --text:     #2a2518;
+    --muted:    #5a5040;
+    --muted2:   #8a8070;
+    --blue:     #e67e22;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── MAIN CONTENT ────────────────────────────────── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: 100vh;
+    padding: 28px 28px 60px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+    margin-left: var(--sw);
+    transition: opacity .4s ease, transform .4s ease;
+  }
+
+  html.page-init .main { opacity: 0; transform: translateY(12px); }
+  html.page-ready .main { opacity: 1; transform: translateY(0); }
+  .main::-webkit-scrollbar { width: 5px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .page-date { font-size: 12px; color: var(--gold); font-weight: 500; letter-spacing: .04em; margin-bottom: 4px; }
+  .page-title { font-size: 26px; font-weight: 700; }
+  .page-title span { color: var(--gold); }
+  .page-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .notif-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px; color: var(--muted);
+    transition: color .2s, border-color .2s;
+    position: relative;
+  }
+  .notif-btn:hover { color: var(--gold); border-color: var(--gold-dk); }
+  .notif-btn .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #e74c3c;
+  }
+
+  /* Notification Dropdown */
+  .notif-dropdown {
+    position: absolute;
+    top: 45px;
+    right: 0;
+    width: 280px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .notif-dropdown.show {
+    display: flex;
+  }
+  .notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .notif-clear-btn {
+    color: var(--gold);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .notif-clear-btn:hover {
+    color: var(--gold-lt);
+  }
+  .notif-items {
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .notif-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .2s;
+    text-align: left;
+  }
+  .notif-item:hover {
+    background: rgba(255,255,255,.02);
+  }
+  .notif-item.unread {
+    background: rgba(212,168,67,.03);
+  }
+  .notif-item.unread .notif-item-title {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .notif-item-icon {
+    font-size: 16px;
+    margin-top: 2px;
+  }
+  .notif-item-content {
+    flex: 1;
+  }
+  .notif-item-title {
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .notif-item-time {
+    font-size: 9px;
+    color: var(--muted);
+  }
+  .notif-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  /* ── STATS ROW ───────────────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .3s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold-dk), var(--gold));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s ease;
+  }
+  .stat-card:hover::after { transform: scaleX(1); }
+  .stat-icon { font-size: 20px; margin-bottom: 10px; }
+  .stat-val  { font-size: 22px; font-weight: 700; font-family: var(--mono); }
+  .stat-val sub { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .stat-label { font-size: 10px; color: var(--muted); letter-spacing: .08em; margin-top: 4px; text-transform: uppercase; }
+  .stat-bar {
+    height: 3px; background: var(--border2);
+    border-radius: 2px; margin-top: 12px; overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dk), var(--gold));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* ── GRID LAYOUT ─────────────────────────────────── */
+  .grid-two   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-full  { margin-bottom: 16px; }
+
+  /* ── PANEL BASE ──────────────────────────────────── */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    transition: border-color .3s;
+  }
+  .panel:hover { border-color: var(--border2); }
+  .panel-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 10px; font-weight: 600; letter-spacing: .1em;
+    color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+  }
+  .panel-title .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    animation: dot-pulse 2s ease-in-out infinite;
+  }
+  @keyframes dot-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+  .pill {
+    font-size: 10px; font-weight: 600; letter-spacing: .06em;
+    padding: 3px 8px; border-radius: 20px;
+    background: rgba(212,168,67,.12); color: var(--gold); border: 1px solid rgba(212,168,67,.2);
+  }
+  .pill.green { background: rgba(39,174,96,.12); color: #2ecc71; border-color: rgba(39,174,96,.2); }
+  .pill.red   { background: rgba(192,57,43,.12);  color: #e74c3c; border-color: rgba(192,57,43,.2); }
+  .pill.blue  { background: rgba(230,126,34,.12); color: #e67e22; border-color: rgba(230,126,34,.2); }
+
+  /* ── POMODORO ─────────────────────────────────────── */
+  .pomodoro-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 0;
+  }
+  .pom-ring {
+    position: relative; width: 220px; height: 220px; margin-bottom: 14px;
+  }
+  .pom-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .pom-ring .track { fill: none; stroke: var(--border2); stroke-width: 6; }
+  .pom-ring .prog  {
+    fill: none; stroke: var(--gold); stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 408;
+    stroke-dashoffset: 102;
+    transition: stroke-dashoffset .5s ease;
+    filter: drop-shadow(0 0 6px rgba(212,168,67,.3));
+  }
+  .pom-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .pom-time {
+    font-family: var(--mono); font-size: 46px; font-weight: 600; color: var(--text);
+    line-height: 1;
+  }
+  .pom-label { font-size: 9px; color: var(--muted); letter-spacing: .08em; margin-top: 3px; text-transform: uppercase; }
+  .pom-phase {
+    font-size: 11px; color: var(--gold); font-weight: 600;
+    letter-spacing: .06em; margin-bottom: 8px; text-transform: uppercase;
+  }
+  .pom-controls {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pom-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: var(--card2); color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; cursor: pointer; transition: all .2s;
+  }
+  .pom-btn:hover { color: var(--text); border-color: var(--gold-dk); }
+  .pom-btn.primary {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+    border-color: transparent; color: var(--bg); font-size: 16px;
+    box-shadow: 0 4px 16px rgba(212,168,67,.25);
+  }
+  .pom-btn.primary:hover { filter: brightness(1.1); transform: scale(1.05); }
+
+  .pom-sessions {
+    display: flex; gap: 5px; margin-top: 12px;
+  }
+  .pom-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border2);
+    transition: background .3s, transform .3s;
+  }
+  .pom-dot.done { background: var(--gold); transform: scale(1.1); }
+
+  /* ── FOCUS SCORE ──────────────────────────────────── */
+  .score-ring {
+    position: relative; width: 110px; height: 110px; margin: 0 auto 12px;
+  }
+  .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-ring .track { fill: none; stroke: var(--border2); stroke-width: 5; }
+  .score-ring .prog  {
+    fill: none; stroke: url(#scoreGrad); stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 298;
+    stroke-dashoffset: 59;
+    transition: stroke-dashoffset .5s ease;
+    filter: drop-shadow(0 0 4px rgba(212,168,67,.2));
+  }
+  .score-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-val  { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .score-sub  { font-size: 9px; color: var(--muted); letter-spacing: .06em; margin-top: 2px; }
+
+  .score-metrics { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .score-row {
+    display: flex; align-items: center; justify-content: space-between; font-size: 11px;
+  }
+  .score-row-label { color: var(--muted); }
+  .score-row-bar {
+    flex: 1; height: 3px; background: var(--border2); border-radius: 2px;
+    margin: 0 8px; overflow: hidden;
+  }
+  .score-row-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--gold-dk), var(--gold)); transition: width 1s ease; }
+  .score-row-val { color: var(--text); font-weight: 600; font-family: var(--mono); font-size: 11px; }
+
+  /* ── FOCUS COACH ─────────────────────────────────── */
+  .coach-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e8c067, #7a5a18);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    border: 2px solid var(--gold-dk); flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(212,168,67,.2);
+  }
+  .coach-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .coach-name  { font-size: 13px; font-weight: 600; }
+  .coach-role  { font-size: 10px; color: var(--gold); letter-spacing: .04em; }
+  .coach-status { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .coach-status .dot { width: 6px; height: 6px; border-radius: 50%; background: #2ecc71; animation: dot-pulse 2s ease-in-out infinite; }
+
+  .coach-msg {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    font-size: 12px; line-height: 1.6; color: var(--text);
+    border-left: 3px solid var(--gold);
+    transition: opacity .3s;
+  }
+  .coach-tips { display: flex; flex-direction: column; gap: 6px; }
+  .coach-tip {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 11px; color: var(--muted); line-height: 1.4;
+  }
+  .coach-tip .icon { color: var(--gold); font-size: 12px; margin-top: 1px; flex-shrink: 0; }
+
+  /* ── FOCUS SOUNDS ─────────────────────────────────── */
+  .sounds-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px;
+  }
+  .sound-btn {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .sound-btn:hover { border-color: var(--gold-dk); background: rgba(212,168,67,.04); }
+  .sound-btn.active {
+    border-color: var(--gold); background: rgba(212,168,67,.1);
+    box-shadow: 0 0 12px rgba(212,168,67,.08);
+  }
+  .sound-btn .icon { font-size: 20px; transition: transform .2s; }
+  .sound-btn:hover .icon { transform: scale(1.15); }
+  .sound-btn .label { font-size: 10px; color: var(--muted); letter-spacing: .04em; }
+  .sound-btn.active .label { color: var(--gold-lt); }
+
+  .media-controls {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .mc-track { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+  .mc-icon  { font-size: 24px; }
+  .mc-info  { flex: 1; }
+  .mc-name  { font-size: 12px; font-weight: 600; }
+  .mc-sub   { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  
+  .mc-center { flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .mc-btns { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .mc-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: transparent; border: none; color: var(--muted);
+    font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: color .2s, transform .15s;
+  }
+  .mc-btn:hover { color: var(--text); transform: scale(1.1); }
+  .mc-btn.play {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+    color: var(--bg); font-size: 16px;
+    box-shadow: 0 4px 12px rgba(212,168,67,.2);
+  }
+  .mc-btn.play:hover { filter: brightness(1.1); }
+  
+  .mc-timeline {
+    display: flex; align-items: center; gap: 8px; width: 100%; max-width: 400px;
+  }
+  .mc-time { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .mc-slider {
+    flex: 1; height: 4px; background: var(--border2); border-radius: 2px; overflow: hidden;
+  }
+  .mc-slider-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dk), var(--gold)); width: 38%; border-radius: 2px; transition: width .3s; }
+  
+  .mc-right { display: flex; align-items: center; gap: 10px; min-width: 120px; justify-content: flex-end; }
+  .mc-vol   { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .mc-vol input[type=range] {
+    width: 70px; accent-color: var(--gold); cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    height: 4px; background: var(--border2); border-radius: 2px; outline: none;
+  }
+  .mc-vol input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--gold); cursor: pointer;
+    box-shadow: 0 0 6px rgba(212,168,67,.3);
+  }
+
+  /* ── SESSION PROGRESS ─────────────────────────────── */
+  .progress-bar-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .prog-row { display: flex; flex-direction: column; gap: 4px; }
+  .prog-row-hd { display: flex; justify-content: space-between; font-size: 11px; }
+  .prog-row-label { color: var(--muted); }
+  .prog-row-val   { color: var(--text); font-family: var(--mono); }
+  .prog-bar-bg    { height: 6px; background: var(--border2); border-radius: 3px; overflow: hidden; }
+  .prog-bar-fill  {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--gold-dk), var(--gold));
+    position: relative;
+    transition: width 1s ease;
+  }
+  .prog-bar-fill.blue  { background: linear-gradient(90deg, #784212, #e67e22); }
+  .prog-bar-fill.green { background: linear-gradient(90deg, #145a32, #27ae60); }
+  .prog-bar-fill.orange{ background: linear-gradient(90deg, #784212, #e67e22); }
+
+  .session-totals {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    margin-top: 10px;
+  }
+  .session-total-item {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px;
+    text-align: center;
+    transition: border-color .2s;
+  }
+  .session-total-item:hover { border-color: var(--gold-dk); }
+  .session-total-val   { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--gold); }
+  .session-total-label { font-size: 9px; color: var(--muted); letter-spacing: .06em; margin-top: 3px; text-transform: uppercase; }
+
+  /* ── SESSION SETTINGS ─────────────────────────────── */
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .setting-row {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: border-color .2s;
+  }
+  .setting-row:hover { border-color: var(--border2); }
+  .setting-row-label { font-size: 11px; color: var(--muted); }
+  .setting-row-val   { font-size: 12px; font-weight: 600; font-family: var(--mono); color: var(--text); }
+  .setting-input {
+    width: 45px; background: var(--bg); border: 1px solid var(--border); color: var(--gold);
+    border-radius: 4px; text-align: center; padding: 2px; font-family: var(--mono); font-size: 12px; outline: none;
+  }
+  .setting-input:focus { border-color: var(--gold); }
+  .toggle {
+    width: 32px; height: 18px; border-radius: 9px;
+    background: var(--border2); cursor: pointer; position: relative;
+    transition: background .2s;
+  }
+  .toggle.on { background: var(--gold); }
+  .toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; border-radius: 50%; background: var(--text);
+    transition: transform .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .toggle.on::after { transform: translateX(14px); }
+
+  /* ── ACHIEVEMENTS ─────────────────────────────────── */
+  .achievements-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .achievement {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    text-align: center; position: relative; overflow: hidden;
+    transition: border-color .2s, transform .15s;
+  }
+  .achievement:hover { border-color: var(--gold-dk); transform: translateY(-2px); }
+  .achievement.earned { border-color: rgba(212,168,67,.4); }
+  .achievement.earned::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at top, rgba(212,168,67,.06), transparent);
+  }
+  .achievement-icon { font-size: 24px; }
+  .achievement-name { font-size: 10px; font-weight: 600; color: var(--text); }
+  .achievement-desc { font-size: 9px; color: var(--muted); line-height: 1.4; }
+  .achievement-locked { position: absolute; inset: 0; background: rgba(0,0,0,.4); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; backdrop-filter: blur(1px); }
+
+  /* ── SESSION HISTORY ──────────────────────────────── */
+  .history-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .history-item {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 14px;
+    transition: border-color .2s, transform .15s;
+    cursor: pointer;
+  }
+  .history-item:hover { border-color: var(--border2); transform: translateX(2px); }
+  .history-date { font-size: 11px; color: var(--muted); width: 45px; text-align: center; flex-shrink: 0; font-weight: 500; }
+  .history-icon { font-size: 18px; flex-shrink: 0; }
+  .history-info { flex: 1; }
+  .history-title { font-size: 13px; font-weight: 600; }
+  .history-meta  { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .history-score { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--gold); }
+
+  /* ── STREAK WIDGET ────────────────────────────────── */
+  .streak-flames { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .flame { font-size: 22px; animation: pulse-flame 2s ease-in-out infinite; }
+  .flame:nth-child(2) { animation-delay: .3s; }
+  .flame:nth-child(3) { animation-delay: .6s; }
+  @keyframes pulse-flame { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+  .streak-big { font-family: var(--mono); font-size: 44px; font-weight: 700; color: var(--gold); text-align: center; line-height: 1; text-shadow: 0 0 24px rgba(212,168,67,.2); }
+  .streak-unit { font-size: 11px; color: var(--muted); text-align: center; letter-spacing: .1em; text-transform: uppercase; margin: 2px 0 14px; }
+
+  .streak-week { display: flex; justify-content: center; gap: 6px; }
+  .streak-day {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 9px; color: var(--muted); letter-spacing: .04em;
+  }
+  .streak-circle {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center; font-size: 11px;
+    transition: all .2s;
+  }
+  .streak-circle.done  { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+  .streak-circle.today { border-color: var(--gold); color: var(--gold); animation: dot-pulse 2s ease-in-out infinite; }
+  .streak-circle.miss  { background: rgba(192,57,43,.15); border-color: rgba(192,57,43,.3); }
+
+  /* ── RIGHT COLUMN ─────────────────────────────────── */
+  .right-col { width: 300px; min-width: 300px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── LAYOUT ───────────────────────────────────────── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .left-col { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── Ambient glow ─────────────────────────────────── */
+  .glow-bg {
+    position: fixed; pointer-events: none; z-index: 0;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,168,67,.06), transparent);
+    top: 60px; left: 50%;
+    animation: glow-drift 8s ease-in-out infinite alternate;
+  }
+  @keyframes glow-drift {
+    0% { transform: translate(-50%, 0); }
+    100% { transform: translate(-30%, 30px); }
+  }
+
+  /* ── Toast notification ───────────────────────────── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--card2); border: 1px solid var(--gold-dk);
+    border-radius: 10px; padding: 12px 18px;
+    font-size: 12px; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    z-index: 1000;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .4s cubic-bezier(.4,0,.2,1);
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .toast .toast-icon { font-size: 16px; }
+
+  /* ── Quick Start & Coach buttons ──────────────────── */
+  .qs-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s, transform .15s;
+    color: var(--text);
+    width: 100%;
+  }
+  .qs-btn:hover { border-color: var(--gold-dk); transform: translateX(2px); }
+  .qs-btn-title { font-size: 12px; font-weight: 600; }
+  .qs-btn-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .coach-action-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 9px;
+    background: rgba(212,168,67,.1);
+    border: 1px solid rgba(212,168,67,.2);
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .04em;
+    font-family: var(--sans);
+  }
+  .coach-action-btn:hover { background: rgba(212,168,67,.18); }
+
+  /* ── Mood selector ────────────────────────────────── */
+  .mood-item {
+    text-align: center;
+    cursor: pointer;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1.5px solid transparent;
+    transition: all .2s;
+  }
+  .mood-item:hover { background: rgba(212,168,67,.05); }
+  .mood-item.active {
+    border-color: var(--gold);
+    background: rgba(212,168,67,.05);
+  }
+  .mood-item .mood-emoji { font-size: 24px; margin-bottom: 6px; }
+  .mood-item .mood-label { font-size: 10px; color: var(--muted); transition: color .2s; font-weight: 500; }
+  .mood-item.active .mood-label { color: var(--gold); }
+
+  @media (max-width: 768px) {
+    .main {
+      margin-left: 0;
+      padding-top: 84px;
+      height: auto;
+      overflow-y: visible;
+    }
+    .stats-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .grid-two, .grid-three {
+      grid-template-columns: 1fr;
+    }
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .header-right {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+  @media (max-width: 480px) {
+    .stats-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-bg"></div>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<div id="sidebar"></div>
+
+<!-- ═══════ MAIN ═══════ -->
+<main class="main" id="mainContent">
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <div>
+      <div class="page-date" id="pageDate">Wednesday, June 10</div>
+      <h1 class="page-title">Focus <span>Session</span> 🔥</h1>
+      <div class="page-sub">Stay locked in. Every minute counts.</div>
+    </div>
+    <div class="header-right" style="position: relative;">
+      <div class="notif-btn" id="notifBtn" title="Notifications">
+        🔔
+        <div class="notif-dot" style="display: none;"></div>
+      </div>
+      <div class="notif-dropdown" id="notifDropdown">
+        <div class="notif-header">
+          <span>Notifications</span>
+          <button class="notif-clear-btn" onclick="clearAllNotifications()">Clear All</button>
+        </div>
+        <div class="notif-items" id="notifItems">
+          <!-- JS Rendered -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-val" id="topStreakVal">0<sub> days</sub></div>
+      <div class="stat-label">Active Streak</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="topStreakBar" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-val" id="topScoreVal">0<sub>%</sub></div>
+      <div class="stat-label">Focus Score</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="topScoreBar" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🧠</div>
+      <div class="stat-val" id="topDeepVal">0.0<sub>h</sub></div>
+      <div class="stat-label">Deep Work Today</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="topDeepBar" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🍅</div>
+      <div class="stat-val" id="pomStatVal">0<sub> done</sub></div>
+      <div class="stat-label">Pomodoros Today</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="pomStatBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT GRID -->
+  <div class="content-grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+
+      <!-- ROW 1: FOCUS SCORE + POMODORO + STREAK -->
+      <div class="grid-three">
+
+        <!-- FOCUS SCORE -->
+        <div class="panel" id="focusScorePanel">
+          <div class="panel-hd">
+            <div class="panel-title"><span class="dot"></span> FOCUS SCORE</div>
+            <div class="pill">TODAY</div>
+          </div>
+          <div class="score-ring">
+            <svg viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#8a6a20"/>
+                  <stop offset="100%" stop-color="#d4a843"/>
+                </linearGradient>
+              </defs>
+              <circle class="track" cx="50" cy="50" r="47"/>
+              <circle class="prog" cx="50" cy="50" r="47" id="mainScoreCircle"/>
+            </svg>
+            <div class="score-center">
+              <div class="score-val" id="mainScoreVal">0</div>
+              <div class="score-sub">SCORE</div>
+            </div>
+          </div>
+          <div class="score-metrics">
+            <div class="score-row">
+              <span class="score-row-label">Consistency</span>
+              <div class="score-row-bar"><div class="score-row-fill" id="scoreConsBar" style="width:0%"></div></div>
+              <span class="score-row-val" id="scoreCons">0%</span>
+            </div>
+            <div class="score-row">
+              <span class="score-row-label">Deep Work</span>
+              <div class="score-row-bar"><div class="score-row-fill" id="scoreDeepBar" style="width:0%"></div></div>
+              <span class="score-row-val" id="scoreDeep">0%</span>
+            </div>
+            <div class="score-row">
+              <span class="score-row-label">Task Rate</span>
+              <div class="score-row-bar"><div class="score-row-fill" id="scoreTaskBar" style="width:0%"></div></div>
+              <span class="score-row-val" id="scoreTask">0%</span>
+            </div>
+            <div class="score-row">
+              <span class="score-row-label">Breaks Used</span>
+              <div class="score-row-bar"><div class="score-row-fill" id="scoreBreakBar" style="width:100%"></div></div>
+              <span class="score-row-val" id="scoreBreak">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- POMODORO -->
+        <div class="panel" id="pomodoroPanel">
+          <div class="panel-hd">
+            <div class="panel-title"><span class="dot"></span> POMODORO TIMER</div>
+            <div class="pill" id="pomPill">FOCUS</div>
+          </div>
+          <div class="pomodoro-wrap" style="padding-top: 15px;">
+            <div class="pom-ring">
+              <svg viewBox="0 0 136 136">
+                <circle class="track" cx="68" cy="68" r="65"/>
+                <circle class="prog" cx="68" cy="68" r="65" id="pomCircle"/>
+              </svg>
+              <div class="pom-center">
+                <div class="pom-time" id="pomTimer">25:00</div>
+                <div class="pom-label">Remaining</div>
+              </div>
+            </div>
+            <div class="pom-phase" id="pomPhase" style="margin-top: 10px;">🍅 Focus Round 1</div>
+            <div class="pom-controls" style="margin-top: 8px;">
+              <button class="pom-btn" onclick="resetPom()" title="Reset" id="pomResetBtn">↺</button>
+              <button class="pom-btn primary" onclick="togglePom()" id="pomPlayBtn" title="Play/Pause">▶</button>
+              <button class="pom-btn" onclick="skipPom()" title="Skip" id="pomSkipBtn">⏭</button>
+            </div>
+            <div class="pom-sessions" id="pomDots" style="margin-top: 15px;">
+              <div class="pom-dot"></div>
+              <div class="pom-dot"></div>
+              <div class="pom-dot"></div>
+              <div class="pom-dot"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE STREAK -->
+        <div class="panel" id="streakPanel">
+          <div class="panel-hd">
+            <div class="panel-title"><span class="dot"></span> ACTIVE STREAK</div>
+            <div class="pill green" id="streakPill">LIVE</div>
+          </div>
+          <div class="streak-flames" id="streakFlames">
+            <span class="flame">🔥</span>
+            <span class="flame">🔥</span>
+            <span class="flame">🔥</span>
+          </div>
+          <div class="streak-big" id="streakBigVal">0</div>
+          <div class="streak-unit">consecutive days</div>
+          <div class="streak-week" id="streakWeek">
+            <!-- Rendered dynamically by JS -->
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
+            <span style="font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;">Best Streak</span>
+            <span style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--gold);" id="bestStreakVal">0 days</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ROW 2: FOCUS SOUNDS -->
+      <div class="panel" id="soundsPanel">
+        <div class="panel-hd">
+          <div class="panel-title"><span class="dot"></span> FOCUS SOUNDS</div>
+          <div class="pill" id="soundPill">PAUSED</div>
+        </div>
+        <div class="sounds-grid" id="soundsGrid">
+          <div class="sound-btn active" onclick="selectSound(this, '🌧️', 'Gentle Rain')" data-sound="rain">
+            <span class="icon">🌧️</span><span class="label">Rain</span>
+          </div>
+          <div class="sound-btn" onclick="selectSound(this, '🌊', 'Ocean Waves')" data-sound="ocean">
+            <span class="icon">🌊</span><span class="label">Ocean</span>
+          </div>
+          <div class="sound-btn" onclick="selectSound(this, '🔥', 'Crackling Fire')" data-sound="fire">
+            <span class="icon">🔥</span><span class="label">Fireplace</span>
+          </div>
+          <div class="sound-btn" onclick="selectSound(this, '🌲', 'Forest Ambience')" data-sound="forest">
+            <span class="icon">🌲</span><span class="label">Forest</span>
+          </div>
+          <div class="sound-btn" onclick="selectSound(this, '☕', 'Coffee Shop')" data-sound="cafe">
+            <span class="icon">☕</span><span class="label">Café</span>
+          </div>
+          <div class="sound-btn" onclick="selectSound(this, '🎵', 'LoFi Beats')" data-sound="lofi">
+            <span class="icon">🎵</span><span class="label">LoFi</span>
+          </div>
+        </div>
+        <div class="media-controls">
+          <div class="mc-track">
+            <span class="mc-icon" id="mcIcon">🌧️</span>
+            <div class="mc-info">
+              <div class="mc-name" id="mcName">Gentle Rain</div>
+              <div class="mc-sub" id="mcSub">Ambient · Looping</div>
+            </div>
+          </div>
+          <div class="mc-center">
+            <div class="mc-btns">
+              <button class="mc-btn" title="Shuffle" id="shuffleBtn">🔀</button>
+              <button class="mc-btn" title="Previous" id="prevSoundBtn">⏮</button>
+              <button class="mc-btn play" id="soundPlayBtn" onclick="toggleSound()" title="Play/Pause">▶</button>
+              <button class="mc-btn" title="Next" id="nextSoundBtn">⏭</button>
+              <button class="mc-btn" title="Loop" id="loopBtn">🔁</button>
+            </div>
+            <div class="mc-timeline">
+              <span class="mc-time" id="soundElapsed">0:00</span>
+              <div class="mc-slider"><div class="mc-slider-fill" id="soundSliderFill"></div></div>
+              <span class="mc-time">∞</span>
+            </div>
+          </div>
+          <div class="mc-right">
+            <div class="mc-vol">
+              🔊 <input type="range" min="0" max="100" value="65" id="volSlider" title="Volume">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 3: SESSION PROGRESS + SETTINGS -->
+      <div class="grid-two">
+
+        <!-- SESSION PROGRESS -->
+        <div class="panel" id="progressPanel">
+          <div class="panel-hd">
+            <div class="panel-title"><span class="dot"></span> SESSION PROGRESS</div>
+            <div class="pill">TODAY</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="prog-row">
+              <div class="prog-row-hd">
+                <span class="prog-row-label">Focus Time</span>
+                <span class="prog-row-val" id="progFocusVal">0h 0m / 4h</span>
+              </div>
+              <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFocusBar" style="width:0%"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-row-hd">
+                <span class="prog-row-label">Break Time</span>
+                <span class="prog-row-val" id="progBreakVal">0m / 60m</span>
+              </div>
+              <div class="prog-bar-bg"><div class="prog-bar-fill blue" id="progBreakBar" style="width:0%"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-row-hd">
+                <span class="prog-row-label">Tasks Completed</span>
+                <span class="prog-row-val" id="progTaskVal">0 / 5</span>
+              </div>
+              <div class="prog-bar-bg"><div class="prog-bar-fill green" id="progTaskBar" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="session-totals" style="margin-top: 18px;">
+            <div class="session-total-item">
+              <div class="session-total-val" id="sessTotalFocus">0.0<sub style="font-size:11px">h</sub></div>
+              <div class="session-total-label">Total Focus</div>
+            </div>
+            <div class="session-total-item">
+              <div class="session-total-val" id="sessTotalPoms">0</div>
+              <div class="session-total-label">Sessions</div>
+            </div>
+            <div class="session-total-item">
+              <div class="session-total-val" id="sessTotalEff">0<sub style="font-size:11px">%</sub></div>
+              <div class="session-total-label">Efficiency</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SESSION SETTINGS -->
+        <div class="panel" id="settingsPanel">
+          <div class="panel-hd">
+            <div class="panel-title"><span class="dot"></span> SESSION SETTINGS</div>
+            <span style="font-size:11px;color:var(--gold);cursor:pointer" onclick="saveSettings()" id="saveSettingsBtn">Save</span>
+          </div>
+          <div class="settings-grid">
+            <div class="setting-row">
+              <span class="setting-row-label">Focus (m)</span>
+              <input type="number" class="setting-input" id="settingFocus" value="25" min="1" max="120">
+            </div>
+            <div class="setting-row">
+              <span class="setting-row-label">Short Break (m)</span>
+              <input type="number" class="setting-input" id="settingShort" value="5" min="1" max="30">
+            </div>
+            <div class="setting-row">
+              <span class="setting-row-label">Long Break (m)</span>
+              <input type="number" class="setting-input" id="settingLong" value="15" min="1" max="60">
+            </div>
+            <div class="setting-row">
+              <span class="setting-row-label">Sessions/Set</span>
+              <input type="number" class="setting-input" id="settingSessions" value="4" min="1" max="10">
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <div class="setting-row">
+              <span class="setting-row-label">🔔 Break Notifications</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')" id="toggleNotif"></div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-row-label">🤖 AI Coach Tips</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')" id="toggleCoach"></div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-row-label">🎵 Auto-play Sound</span>
+              <div class="toggle" onclick="this.classList.toggle('on')" id="toggleAutoplay"></div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-row-label">📈 Session Analytics</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')" id="toggleAnalytics"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left-col -->
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- FOCUS COACH -->
+      <div class="panel" id="coachPanel">
+        <div class="panel-hd">
+          <div class="panel-title"><span class="dot"></span> FOCUS COACH</div>
+          <div class="pill green">LIVE</div>
+        </div>
+        <div class="coach-header">
+          <div class="coach-avatar">🤖</div>
+          <div>
+            <div class="coach-name">FlowBot</div>
+            <div class="coach-role">AI FOCUS ADVISOR</div>
+            <div class="coach-status"><span class="dot"></span> Active now</div>
+          </div>
+        </div>
+        <div class="coach-msg" id="coachMsg">
+          <!-- Loaded by JS -->
+        </div>
+        <div class="coach-tips" id="coachTips">
+          <div class="coach-tip"><span class="icon">💡</span> <span>Use the next break to hydrate and stretch — it boosts deep work capacity.</span></div>
+          <div class="coach-tip"><span class="icon">🎯</span> <span>Tackle the dashboard charts next — it's your highest-priority unfinished goal.</span></div>
+          <div class="coach-tip"><span class="icon">⏰</span> <span>You focus best between 10am–2pm. Protect this window from meetings.</span></div>
+        </div>
+        <button class="coach-action-btn" onclick="getNewTip()" id="coachBtn">★ Get New Tip</button>
+      </div>
+
+      <!-- SESSION MOOD -->
+      <div class="panel" id="moodPanel">
+        <div class="panel-hd">
+          <div class="panel-title"><span class="dot"></span> SESSION MOOD</div>
+        </div>
+        <div style="display:flex;justify-content:space-around;margin-bottom:4px;">
+          <div class="mood-item" onclick="selectMood(this)" data-mood="grinding">
+            <div class="mood-emoji">😤</div>
+            <div class="mood-label">Grinding</div>
+          </div>
+          <div class="mood-item" onclick="selectMood(this)" data-mood="calm">
+            <div class="mood-emoji">🧘</div>
+            <div class="mood-label">Calm</div>
+          </div>
+          <div class="mood-item active" onclick="selectMood(this)" data-mood="energised" id="activeMood">
+            <div class="mood-emoji">⚡</div>
+            <div class="mood-label">Energised</div>
+          </div>
+          <div class="mood-item" onclick="selectMood(this)" data-mood="tired">
+            <div class="mood-emoji">😴</div>
+            <div class="mood-label">Tired</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK START TEMPLATES -->
+      <div class="panel" id="quickStartPanel" style="flex:1;">
+        <div class="panel-hd">
+          <div class="panel-title"><span class="dot"></span> QUICK START</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="qs-btn" onclick="startTemplate('Deep Work', 25, 3)" id="qsDeepWork">
+            <div class="qs-btn-title">🧠 Deep Work — 90m</div>
+            <div class="qs-btn-desc">3×25m focus · No interruptions</div>
+          </button>
+          <button class="qs-btn" onclick="startTemplate('Sprint', 20, 2)" id="qsSprint">
+            <div class="qs-btn-title">⚡ Sprint Mode — 45m</div>
+            <div class="qs-btn-desc">2×20m focus · Quick wins</div>
+          </button>
+          <button class="qs-btn" onclick="startTemplate('Review', 15, 2)" id="qsReview">
+            <div class="qs-btn-title">📖 Review Block — 30m</div>
+            <div class="qs-btn-desc">2×15m focus · Code review</div>
+          </button>
+          <button class="qs-btn" onclick="startTemplate('Ultra', 50, 3)" id="qsUltra">
+            <div class="qs-btn-title">💎 Ultra Focus — 2.5h</div>
+            <div class="qs-btn-desc">3×50m focus · Deep immersion</div>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /right-col -->
+
+  </div><!-- /content-grid -->
+
+  <!-- ROW 4: ACHIEVEMENTS -->
+  <div class="panel grid-full" id="achievementsPanel">
+    <div class="panel-hd">
+      <div class="panel-title"><span class="dot"></span> ACHIEVEMENTS</div>
+      <span style="font-size:11px;color:var(--muted)" id="achievementsCount">0 / 9 earned</span>
+    </div>
+    <div class="achievements-grid" id="achievementsList">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- ROW 5: SESSION HISTORY -->
+  <div class="panel grid-full" id="historyPanel">
+    <div class="panel-hd">
+      <div class="panel-title"><span class="dot"></span> SESSION HISTORY</div>
+      <span style="font-size:11px;color:var(--gold);cursor:pointer" id="viewAllHistory">View All →</span>
+    </div>
+    <div class="history-list" id="historyList">
+      <!-- Rendered by JS from localStorage focusSessions -->
+    </div>
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Action completed!</span>
+</div>
+
+<script src="javascript/jquery-3.7.1.js"></script>
+<script>
+  document.documentElement.classList.add('page-init');
+  $(function(){
+    $("#sidebar").load("sidebar.html", function(){
+      setTimeout(function(){
+        document.documentElement.classList.add('page-ready');
+        document.documentElement.classList.remove('page-init');
+      }, 20);
+      const current = window.location.pathname.split('/').pop();
+      $("#sidebar .ni").each(function(){
+        if ($(this).attr('href') === current) $(this).addClass('on');
+        else $(this).removeClass('on');
+      });
+    });
+  });
+</script>
+
+<script>
+  // ─────────── PAGE INIT ───────────
+  document.addEventListener('DOMContentLoaded', () => {
+    // Set real date
+    const now = new Date();
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('pageDate').textContent =
+      `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+    // Page entrance
+    setTimeout(() => {
+      document.documentElement.classList.remove('page-init');
+      document.documentElement.classList.add('page-ready');
+    }, 100);
+  });
+
+  // ─────────── TOAST ───────────
+  let toastTimeout;
+  function showToast(icon, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ─────────── NOTIFICATION BELL SYSTEM ───────────
+  function getNotifications() {
+    return JSON.parse(localStorage.getItem('ff_notifications') || '[]');
+  }
+
+  function addNotification(title, icon = '🔔', desc = '') {
+    let list = getNotifications();
+    const notif = {
+      id: Date.now(),
+      title,
+      icon,
+      desc,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      read: false
+    };
+    list.unshift(notif);
+    if (list.length > 20) list.pop();
+    localStorage.setItem('ff_notifications', JSON.stringify(list));
+    updateNotifBellUI();
+  }
+
+  function updateNotifBellUI() {
+    let list = getNotifications();
+    
+    // Seed default notifications if empty
+    if (list.length === 0) {
+      list = [
+        {
+          id: Date.now() - 1000,
+          title: "Active Streak Started! 🔥",
+          icon: "🔥",
+          desc: "Keep up the momentum to build your productivity streak.",
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          read: false
+        },
+        {
+          id: Date.now() - 2000,
+          title: "Welcome to FocusFlow! 🚀",
+          icon: "🚀",
+          desc: "Achieve deep work using the Pomodoro timer and ambient sounds.",
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          read: false
+        }
+      ];
+      localStorage.setItem('ff_notifications', JSON.stringify(list));
+    }
+
+    const unread = list.filter(n => !n.read).length;
+    const dot = document.querySelector('.notif-dot');
+    if (dot) {
+      dot.style.display = unread > 0 ? 'block' : 'none';
+    }
+    renderNotifDropdown();
+  }
+
+  function renderNotifDropdown() {
+    const container = document.getElementById('notifItems');
+    if (!container) return;
+    
+    const list = getNotifications();
+    if (list.length === 0) {
+      container.innerHTML = `<div class="notif-empty">No notifications yet</div>`;
+      return;
+    }
+    
+    container.innerHTML = list.map(n => `
+      <div class="notif-item ${n.read ? '' : 'unread'}" onclick="markNotifRead(${n.id}); event.stopPropagation();">
+        <span class="notif-item-icon">${n.icon}</span>
+        <div class="notif-item-content">
+          <div class="notif-item-title">${n.title}</div>
+          ${n.desc ? `<div style="font-size:10px;color:var(--muted);margin-bottom:2px;">${n.desc}</div>` : ''}
+          <div class="notif-item-time">${n.time}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function markNotifRead(id) {
+    let list = getNotifications();
+    list = list.map(n => n.id === id ? { ...n, read: true } : n);
+    localStorage.setItem('ff_notifications', JSON.stringify(list));
+    updateNotifBellUI();
+  }
+
+  function clearAllNotifications() {
+    localStorage.setItem('ff_notifications', JSON.stringify([]));
+    updateNotifBellUI();
+  }
+
+  // Initialize notifications on load
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNotifBellUI();
+    
+    const btn = document.getElementById('notifBtn');
+    const dropdown = document.getElementById('notifDropdown');
+    
+    if (btn && dropdown) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('show');
+      });
+      
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+          dropdown.classList.remove('show');
+        }
+      });
+    }
+  });
+
+  // ─────────── POMODORO TIMER ───────────
+  const POM = {
+    focusDuration: 25 * 60,
+    shortBreak: 5 * 60,
+    longBreak: 15 * 60,
+    sessionsPerSet: 4,
+    currentSession: 1,
+    timeLeft: 25 * 60,
+    isRunning: false,
+    isBreak: false,
+    completedSessions: 0,
+    interval: null
+  };
+
+  function logSession(durationSecs) {
+    const sessions = JSON.parse(localStorage.getItem('focusSessions')||"[]");
+    sessions.unshift({
+      date: new Date().toISOString(),
+      duration: durationSecs,
+      type: 'focus',
+      title: 'Focus Session'
+    });
+    localStorage.setItem('focusSessions', JSON.stringify(sessions));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (!list) return;
+    const sessions = JSON.parse(localStorage.getItem('focusSessions')||"[]");
+    
+    if (sessions.length === 0) {
+      list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">No sessions completed yet. Start focusing!</div>';
+      return;
+    }
+
+    // Render up to 5 most recent sessions
+    const recent = sessions.slice(0, 5);
+    list.innerHTML = recent.map(s => {
+      const d = new Date(s.date);
+      const day = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+      const mins = Math.round(s.duration / 60);
+      return `
+      <div class="history-item">
+        <div class="history-date">${day}</div>
+        <div class="history-icon">🟢</div>
+        <div class="history-info">
+          <div class="history-title">${s.title || 'Focus Session'}</div>
+          <div class="history-meta">${mins}m focused</div>
+        </div>
+        <div class="history-score">100</div>
+      </div>`;
+    }).join('');
+  }
+  
+  // Render immediately
+  renderHistory();
+
+  // ─────────── ACHIEVEMENTS ───────────
+  const ACHIEVEMENTS_DEF = [
+    { id: 'streak10', icon: '🔥', name: 'Streak Master', desc: '10-day active streak' },
+    { id: 'pom50', icon: '🍅', name: 'Pomodoro Pro', desc: '50 focus sessions complete' },
+    { id: 'deep4h', icon: '⚡', name: 'Deep Focus', desc: '4 hours focus in one day' },
+    { id: 'goals5', icon: '🎯', name: 'Goal Crusher', desc: '5 goals/tasks in one day' },
+    { id: 'nightOwl', icon: '🌙', name: 'Night Owl', desc: 'Focus session after midnight' },
+    { id: 'weekLegend', icon: '🏆', name: 'Weekly Legend', desc: '7 days focus in a week' },
+    { id: 'rocket', icon: '🚀', name: 'Rocket Start', desc: 'Focus session by 6 AM' },
+    { id: 'diamond', icon: '💎', name: 'Diamond Mind', desc: '30-day streak' },
+    { id: 'earlyBird', icon: '🌞', name: 'Early Bird', desc: '7-day morning run' },
+    { id: 'marathon', icon: '🏃', name: 'Marathon', desc: '8 hours focus in one day' },
+    { id: 'zen', icon: '🧘', name: 'Zen Master', desc: '100 focus sessions complete' },
+    { id: 'unstoppable', icon: '⚔️', name: 'Unstoppable', desc: '10 goals/tasks in one day' }
+  ];
+
+  function renderAchievements() {
+    const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]');
+    const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    const act = JSON.parse(localStorage.getItem('ff_activity') || '{}');
+    
+    const earned = new Set();
+    
+    if (sessions.length >= 50) earned.add('pom50');
+    if (sessions.length >= 100) earned.add('zen');
+    if (Object.keys(act).length >= 10) earned.add('streak10');
+    if (Object.keys(act).length >= 30) earned.add('diamond');
+    if (Object.keys(act).length >= 7) { earned.add('weekLegend'); earned.add('earlyBird'); }
+    
+    sessions.forEach(s => {
+      const d = new Date(s.date);
+      const h = d.getHours();
+      if (h < 4 || h >= 24) earned.add('nightOwl');
+      if (h >= 4 && h <= 6) earned.add('rocket');
+    });
+
+    if (tasks.filter(t=>t.done).length >= 5) earned.add('goals5');
+    if (tasks.filter(t=>t.done).length >= 10) earned.add('unstoppable');
+    if (sessions.reduce((acc, s) => acc + s.duration, 0) >= 4 * 3600) earned.add('deep4h');
+    if (sessions.reduce((acc, s) => acc + s.duration, 0) >= 8 * 3600) earned.add('marathon');
+    
+    document.getElementById('achievementsCount').textContent = `${earned.size} / ${ACHIEVEMENTS_DEF.length} earned`;
+    
+    document.getElementById('achievementsCount').textContent = `${earned.size} / ${ACHIEVEMENTS_DEF.length} earned`;
+    
+    const list = document.getElementById('achievementsList');
+    if (!list) return;
+    list.innerHTML = ACHIEVEMENTS_DEF.map(a => {
+      const isEarned = earned.has(a.id);
+      if (isEarned) {
+        return `<div class="achievement earned">
+          <div class="achievement-icon">${a.icon}</div>
+          <div class="achievement-name">${a.name}</div>
+          <div class="achievement-desc">${a.desc}</div>
+        </div>`;
+      } else {
+        return `<div class="achievement">
+          <div class="achievement-icon" style="filter:grayscale(1);opacity:.4">${a.icon}</div>
+          <div class="achievement-name" style="color:var(--muted)">${a.name}</div>
+          <div class="achievement-desc">${a.desc}</div>
+          <div class="achievement-locked">🔒</div>
+        </div>`;
+      }
+    }).join('');
+  }
+  
+  renderAchievements();
+
+  // ─────────── LIVE STATS ───────────
+  function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  
+  function updateLiveStats() {
+    const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]');
+    const act = JSON.parse(localStorage.getItem('ff_activity') || '{}');
+    const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    const dKey = dateKey(new Date());
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    // 1. Current Streak & Best Streak
+    const habits = JSON.parse(localStorage.getItem('habits') || '[]');
+    function isActive(dt) {
+      const dk = dateKey(dt);
+      if (act[dk] && act[dk] > 0) return true;
+      if (habits.some(h => h.completedDates && h.completedDates.includes(dk))) return true;
+      return false;
+    }
+
+    let streak = 0, d = new Date(today);
+    const todayActive = isActive(d);
+    if(!todayActive) d.setDate(d.getDate()-1);
+    for(let i=0; i<365; i++){
+      if(isActive(d)){ streak++; d.setDate(d.getDate()-1); }
+      else break;
+    }
+
+    // Calculate best streak
+    let bestStreak = 0;
+    let tempStreak = 0;
+    let bd = new Date(today);
+    for(let i=0; i<365; i++) {
+      if (isActive(bd)) {
+        tempStreak++;
+        if (tempStreak > bestStreak) bestStreak = tempStreak;
+      } else {
+        tempStreak = 0;
+      }
+      bd.setDate(bd.getDate() - 1);
+    }
+
+    // 2. Pomodoros Today
+    let pomsToday = 0;
+    let deepSecs = 0;
+    sessions.forEach(s => {
+      let sDate = new Date(s.date);
+      if (dateKey(sDate) === dKey) {
+        pomsToday++;
+        deepSecs += s.duration || 1500;
+      }
+    });
+    let deepHours = (deepSecs / 3600).toFixed(1);
+
+    // 3. Focus Score
+    let consistency = Math.min(100, Math.round((streak / 7) * 100));
+    let deepWork = Math.min(100, Math.round((deepHours / 4) * 100));
+    let taskRate = tasks.length > 0 ? Math.round((tasks.filter(t=>t.done).length / tasks.length)*100) : 0;
+    let breaksUsed = Math.max(0, 100 - (POM.completedSessions * 5));
+    let score = Math.round(consistency * 0.3 + deepWork * 0.4 + taskRate * 0.3);
+
+    // Update Top Stats Row
+    document.getElementById('topStreakVal').innerHTML = `${streak}<sub> days</sub>`;
+    document.getElementById('topStreakBar').style.width = `${Math.min(100, streak * 10)}%`;
+    document.getElementById('topScoreVal').innerHTML = `${score}<sub>%</sub>`;
+    document.getElementById('topScoreBar').style.width = `${score}%`;
+    document.getElementById('topDeepVal').innerHTML = `${deepHours}<sub>h</sub>`;
+    document.getElementById('topDeepBar').style.width = `${deepWork}%`;
+    document.getElementById('pomStatVal').innerHTML = `${pomsToday}<sub> done</sub>`;
+    document.getElementById('pomStatBar').style.width = `${Math.min(100, pomsToday * 12.5)}%`;
+
+    document.getElementById('scoreTask').textContent = `${taskRate}%`;
+    document.getElementById('scoreTaskBar').style.width = `${taskRate}%`;
+    document.getElementById('scoreBreak').textContent = `${breaksUsed}%`;
+    document.getElementById('scoreBreakBar').style.width = `${breaksUsed}%`;
+
+    // Update Session Progress Panel
+    let focusGoalH = 4;
+    let focusMinsTotal = Math.floor(deepSecs / 60);
+    let focusHrsStr = Math.floor(focusMinsTotal / 60) + 'h ' + (focusMinsTotal % 60) + 'm';
+    document.getElementById('progFocusVal').textContent = `${focusHrsStr} / ${focusGoalH}h`;
+    document.getElementById('progFocusBar').style.width = `${Math.min(100, (deepHours / focusGoalH) * 100)}%`;
+
+    let breaksMin = POM.completedSessions * 5;
+    document.getElementById('progBreakVal').textContent = `${breaksMin}m / 60m`;
+    document.getElementById('progBreakBar').style.width = `${Math.min(100, (breaksMin / 60) * 100)}%`;
+
+    let tasksDone = tasks.filter(t=>t.done).length;
+    let taskGoal = Math.max(5, tasksDone);
+    document.getElementById('progTaskVal').textContent = `${tasksDone} / ${taskGoal}`;
+    document.getElementById('progTaskBar').style.width = `${Math.min(100, (tasksDone / taskGoal) * 100)}%`;
+
+    document.getElementById('sessTotalFocus').innerHTML = `${deepHours}<sub style="font-size:11px">h</sub>`;
+    document.getElementById('sessTotalPoms').textContent = pomsToday;
+    document.getElementById('sessTotalEff').innerHTML = `${score}<sub style="font-size:11px">%</sub>`;
+
+    // Update Streak Panel (live)
+    const streakBig = document.getElementById('streakBigVal');
+    if (streakBig) streakBig.textContent = streak;
+
+    // Best streak
+    const bestStreakEl = document.getElementById('bestStreakVal');
+    if (bestStreakEl) bestStreakEl.textContent = `${bestStreak} day${bestStreak !== 1 ? 's' : ''}`;
+
+    // Streak pill status
+    const streakPill = document.getElementById('streakPill');
+    if (streakPill) {
+      if (todayActive) {
+        streakPill.textContent = '✓ TODAY';
+        streakPill.className = 'pill green';
+      } else {
+        streakPill.textContent = 'PENDING';
+        streakPill.className = 'pill';
+      }
+    }
+
+    // Dynamic flames based on streak length
+    const flamesEl = document.getElementById('streakFlames');
+    if (flamesEl) {
+      const flameCount = streak >= 14 ? 5 : streak >= 7 ? 4 : streak >= 3 ? 3 : streak >= 1 ? 2 : 1;
+      flamesEl.innerHTML = Array(flameCount).fill('<span class="flame">🔥</span>').join('');
+    }
+
+    // Render week circles from real activity data
+    const streakWeekEl = document.getElementById('streakWeek');
+    if (streakWeekEl) {
+      const dayLabels = ['S','M','T','W','T','F','S'];
+      const now = new Date();
+      const todayDow = now.getDay(); // 0=Sun
+      // Build this week Mon–Sun
+      let weekHTML = '';
+      for (let i = 1; i <= 7; i++) {
+        const dow = i % 7; // 1=Mon...6=Sat, 0=Sun
+        const diff = dow - todayDow;
+        const dt = new Date(now);
+        dt.setDate(dt.getDate() + diff);
+        dt.setHours(0,0,0,0);
+        const active = isActive(dt);
+        const isToday = diff === 0;
+        const isFuture = diff > 0;
+        let circleClass = 'streak-circle';
+        let inner = '';
+        if (isToday) {
+          circleClass += active ? ' done' : ' today';
+          inner = active ? '✓' : '●';
+        } else if (isFuture) {
+          inner = '';
+        } else {
+          if (active) { circleClass += ' done'; inner = '✓'; }
+          else { circleClass += ' miss'; inner = '✕'; }
+        }
+        weekHTML += `<div class="streak-day"><div class="${circleClass}">${inner}</div>${dayLabels[dow]}</div>`;
+      }
+      streakWeekEl.innerHTML = weekHTML;
+    }
+
+    // Update Score Panel
+    document.getElementById('mainScoreVal').textContent = score;
+    document.getElementById('mainScoreCircle').style.strokeDashoffset = 298 * (1 - (score / 100));
+    document.getElementById('scoreCons').textContent = `${consistency}%`;
+    document.getElementById('scoreConsBar').style.width = `${consistency}%`;
+    document.getElementById('scoreDeep').textContent = `${deepWork}%`;
+    document.getElementById('scoreDeepBar').style.width = `${deepWork}%`;
+  }
+  
+  updateLiveStats();
+  // Live refresh every 30 seconds
+  setInterval(updateLiveStats, 30000);
+
+
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+  }
+
+  function updatePomUI() {
+    document.getElementById('pomTimer').textContent = formatTime(POM.timeLeft);
+
+    // Ring progress
+    const circumference = 408;
+    const total = POM.isBreak
+      ? (POM.currentSession >= POM.sessionsPerSet ? POM.longBreak : POM.shortBreak)
+      : POM.focusDuration;
+    const progress = 1 - (POM.timeLeft / total);
+    const offset = circumference * (1 - progress);
+    document.getElementById('pomCircle').style.strokeDashoffset = offset;
+
+    // Phase label
+    const phaseEl = document.getElementById('pomPhase');
+    if (POM.isBreak) {
+      phaseEl.textContent = POM.currentSession >= POM.sessionsPerSet
+        ? '☕ Long Break' : '☕ Short Break';
+      document.getElementById('pomPill').textContent = 'BREAK';
+      document.getElementById('pomPill').className = 'pill blue';
+      document.getElementById('pomCircle').style.stroke = '#e67e22';
+    } else {
+      phaseEl.textContent = `🍅 Focus Round ${POM.currentSession}`;
+      document.getElementById('pomPill').textContent = 'FOCUS';
+      document.getElementById('pomPill').className = 'pill';
+      document.getElementById('pomCircle').style.stroke = 'var(--gold)';
+    }
+
+    // Play/pause button
+    document.getElementById('pomPlayBtn').textContent = POM.isRunning ? '⏸' : '▶';
+
+    // Session dots
+    const dotsEl = document.getElementById('pomDots');
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < POM.sessionsPerSet; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'pom-dot' + (i < POM.completedSessions ? ' done' : '');
+      dotsEl.appendChild(dot);
+    }
+  }
+
+  function togglePom() {
+    if (POM.isRunning) {
+      clearInterval(POM.interval);
+      POM.isRunning = false;
+      showToast('⏸', 'Timer paused');
+      updateLiveStats();
+    } else {
+      POM.isRunning = true;
+      POM.interval = setInterval(() => {
+        POM.timeLeft--;
+        if (POM.timeLeft <= 0) {
+          clearInterval(POM.interval);
+          POM.isRunning = false;
+
+          if (POM.isBreak) {
+            // Break ended, start next focus
+            POM.isBreak = false;
+            POM.timeLeft = POM.focusDuration;
+            showToast('🍅', `Focus Round ${POM.currentSession} started!`);
+            addNotification(`Focus Round ${POM.currentSession} started! 🍅`, '🍅', 'Back to deep focus.');
+          } else {
+            // Focus ended
+            logSession(POM.focusDuration);
+            renderHistory();
+            renderAchievements();
+            updateLiveStats();
+            POM.completedSessions++;
+            if (POM.completedSessions >= POM.sessionsPerSet) {
+              POM.isBreak = true;
+              POM.timeLeft = POM.longBreak;
+              showToast('🎉', 'Set complete! Enjoy your long break!');
+              addNotification('Focus set complete! 🎉', '🎉', 'Amazing job. Take a 15-minute long break.');
+            } else {
+              POM.isBreak = true;
+              POM.currentSession++;
+              POM.timeLeft = POM.shortBreak;
+              showToast('☕', 'Great work! Take a short break.');
+              addNotification('Focus session complete! 🍅', '🍅', 'Take a 5-minute short break.');
+            }
+          }
+        }
+        updatePomUI();
+        updateLiveStats();
+      }, 1000);
+      showToast('▶', POM.isBreak ? 'Break timer started' : 'Focus timer started!');
+      addNotification(POM.isBreak ? 'Break started! ☕' : 'Focus session started! ⚡', POM.isBreak ? '☕' : '⚡', POM.isBreak ? 'Take a short rest.' : 'Timer set for ' + Math.round(POM.focusDuration/60) + ' minutes.');
+
+      // Auto-play sound integration!
+      const autoplayToggle = document.getElementById('toggleAutoplay');
+      if (autoplayToggle && autoplayToggle.classList.contains('on')) {
+        if (!soundPlaying) {
+          soundPlaying = true;
+          document.getElementById('soundPlayBtn').textContent = '⏸';
+          document.getElementById('soundPill').textContent = 'PLAYING';
+          document.getElementById('soundPill').className = 'pill blue';
+          FocusAudioEngine.start();
+        }
+      }
+      updateLiveStats();
+    }
+    updatePomUI();
+  }
+
+  function resetPom() {
+    clearInterval(POM.interval);
+    POM.isRunning = false;
+    POM.isBreak = false;
+    POM.currentSession = 1;
+    POM.completedSessions = 0;
+    POM.timeLeft = POM.focusDuration;
+    updatePomUI();
+    showToast('↺', 'Timer reset');
+  }
+
+  function skipPom() {
+    clearInterval(POM.interval);
+    POM.isRunning = false;
+
+    if (POM.isBreak) {
+      POM.isBreak = false;
+      POM.timeLeft = POM.focusDuration;
+      showToast('⏭', `Skipped to Focus Round ${POM.currentSession}`);
+    } else {
+      POM.completedSessions++;
+      if (POM.completedSessions >= POM.sessionsPerSet) {
+        POM.isBreak = true;
+        POM.timeLeft = POM.longBreak;
+        showToast('⏭', 'Set complete! Long break time.');
+      } else {
+        POM.isBreak = true;
+        POM.currentSession++;
+        POM.timeLeft = POM.shortBreak;
+        showToast('⏭', 'Skipped to break');
+      }
+    }
+    updatePomUI();
+  }
+
+  // Initialize Pomodoro UI
+  updatePomUI();
+
+  // ════════════════════════════════════════════════════════════
+  // 🔑  PUT YOUR GEMINI API KEY HERE FOR AI FOCUS COACH
+  //     1. Get a free key at: https://aistudio.google.com/apikey
+  //     2. Paste it between the quotes below, replacing the placeholder
+  // ════════════════════════════════════════════════════════════
+  const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY_HERE"; // Paste your key here
+  const GEMINI_MODEL = "gemini-2.5-flash";
+
+  // ─────────── FOCUS SOUNDS (Web Audio API Synth) ───────────
+  let soundPlaying = false;
+  let soundElapsedSec = 0;
+  let soundInterval;
+
+  const FocusAudioEngine = {
+    ctx: null,
+    masterGain: null,
+    activeNodes: [],
+    currentSound: 'rain',
+    currentMood: 'energised',
+    isPlaying: false,
+
+    init() {
+      if (this.ctx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioContextClass();
+      
+      this.masterGain = this.ctx.createGain();
+      this.updateVolume();
+      this.masterGain.connect(this.ctx.destination);
+    },
+
+    updateVolume() {
+      if (!this.masterGain) return;
+      const slider = document.getElementById('volSlider');
+      const val = slider ? parseInt(slider.value) : 65;
+      const volume = Math.pow(val / 100, 2);
+      this.masterGain.gain.setTargetAtTime(volume, this.ctx ? this.ctx.currentTime : 0, 0.05);
+    },
+
+    start() {
+      this.init();
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      this.isPlaying = true;
+      this.stopSynth();
+      this.startSynth();
+    },
+
+    stop() {
+      this.isPlaying = false;
+      this.stopSynth();
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend();
+      }
+    },
+
+    setSound(sound) {
+      this.currentSound = sound;
+      if (this.isPlaying) {
+        this.stopSynth();
+        this.startSynth();
+      }
+    },
+
+    setMood(mood) {
+      this.currentMood = mood;
+      if (this.isPlaying) {
+        this.stopSynth();
+        this.startSynth();
+      }
+    },
+
+    stopSynth() {
+      this.activeNodes.forEach(node => {
+        try { node.stop(); } catch(e) {}
+        try { node.disconnect(); } catch(e) {}
+      });
+      this.activeNodes = [];
+    },
+
+    createNoiseBuffer(type) {
+      const bufferSize = 2 * this.ctx.sampleRate;
+      const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      
+      let lastOut = 0.0;
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (type === 'white') {
+          output[i] = white;
+        } else if (type === 'pink') {
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+          b6 = white * 0.115926;
+          output[i] = pink * 0.11;
+        } else if (type === 'brown') {
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.5;
+        }
+      }
+      return noiseBuffer;
+    },
+
+    startSynth() {
+      if (!this.ctx || !this.isPlaying) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+
+      const sound = this.currentSound;
+      const mood = this.currentMood;
+
+      let cutoffFreq = 1000;
+      let tempo = 120;
+      let gainMod = 1.0;
+      
+      if (mood === 'calm') {
+        cutoffFreq = 600;
+        tempo = 90;
+        gainMod = 0.6;
+      } else if (mood === 'grinding') {
+        cutoffFreq = 900;
+        tempo = 125;
+        gainMod = 1.1;
+      } else if (mood === 'energised') {
+        cutoffFreq = 1400;
+        tempo = 140;
+        gainMod = 1.2;
+      } else if (mood === 'tired') {
+        cutoffFreq = 450;
+        tempo = 80;
+        gainMod = 0.5;
+      }
+
+      if (sound === 'rain') {
+        const buffer = this.createNoiseBuffer('pink');
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = cutoffFreq;
+        filter.Q.value = 1.0;
+
+        const rainGain = this.ctx.createGain();
+        rainGain.gain.value = 0.5 * gainMod;
+
+        noise.connect(filter);
+        filter.connect(rainGain);
+        rainGain.connect(this.masterGain);
+        
+        noise.start(0);
+        this.activeNodes.push(noise);
+
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = 0.1;
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 150;
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start(0);
+        this.activeNodes.push(lfo);
+
+        const dropGain = this.ctx.createGain();
+        dropGain.gain.value = 0.2;
+        dropGain.connect(this.masterGain);
+
+        const dropInterval = mood === 'grinding' || mood === 'energised' ? 80 : 250;
+        const dropTimer = setInterval(() => {
+          if (!this.isPlaying || this.currentSound !== 'rain') {
+            clearInterval(dropTimer);
+            return;
+          }
+          const osc = this.ctx.createOscillator();
+          const oscGain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1000 + Math.random() * 2000, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.04);
+          
+          oscGain.gain.setValueAtTime(0.08 * (Math.random() * 0.5 + 0.5), this.ctx.currentTime);
+          oscGain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.04);
+          
+          osc.connect(oscGain);
+          oscGain.connect(dropGain);
+          
+          osc.start(0);
+          osc.stop(this.ctx.currentTime + 0.05);
+        }, dropInterval);
+
+        this.activeNodes.push({
+          stop: () => clearInterval(dropTimer),
+          disconnect: () => {}
+        });
+
+        this.playBackingPad(mood, 0.1);
+
+      } else if (sound === 'ocean') {
+        const buffer = this.createNoiseBuffer('brown');
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = cutoffFreq;
+
+        const oceanGain = this.ctx.createGain();
+        oceanGain.gain.value = 0.3 * gainMod;
+
+        noise.connect(filter);
+        filter.connect(oceanGain);
+        oceanGain.connect(this.masterGain);
+        noise.start(0);
+        this.activeNodes.push(noise);
+
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = mood === 'calm' || mood === 'tired' ? 0.08 : 0.16;
+        
+        const lfoVol = this.ctx.createGain();
+        lfoVol.gain.value = 0.25;
+        
+        const lfoFilter = this.ctx.createGain();
+        lfoFilter.gain.value = 300;
+
+        lfo.connect(lfoVol);
+        lfoVol.connect(oceanGain.gain);
+
+        lfo.connect(lfoFilter);
+        lfoFilter.connect(filter.frequency);
+
+        lfo.start(0);
+        this.activeNodes.push(lfo);
+
+        this.playBackingPad(mood, 0.08);
+
+      } else if (sound === 'fire') {
+        const baseBuffer = this.createNoiseBuffer('brown');
+        const baseNoise = this.ctx.createBufferSource();
+        baseNoise.buffer = baseBuffer;
+        baseNoise.loop = true;
+        const baseFilter = this.ctx.createBiquadFilter();
+        baseFilter.type = 'lowpass';
+        baseFilter.frequency.value = 180;
+        const baseGain = this.ctx.createGain();
+        baseGain.gain.value = 0.8 * gainMod;
+
+        baseNoise.connect(baseFilter);
+        baseFilter.connect(baseGain);
+        baseGain.connect(this.masterGain);
+        baseNoise.start(0);
+        this.activeNodes.push(baseNoise);
+
+        const crackleGain = this.ctx.createGain();
+        crackleGain.gain.value = 0.6;
+        crackleGain.connect(this.masterGain);
+
+        const crackleInterval = mood === 'calm' || mood === 'tired' ? 220 : 90;
+        const crackleTimer = setInterval(() => {
+          if (!this.isPlaying || this.currentSound !== 'fire') {
+            clearInterval(crackleTimer);
+            return;
+          }
+          if (Math.random() > 0.4) {
+            const osc = this.ctx.createOscillator();
+            const amp = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(2000 + Math.random() * 6000, this.ctx.currentTime);
+            
+            amp.gain.setValueAtTime(0.06 * (Math.random() * 0.7 + 0.3), this.ctx.currentTime);
+            amp.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.015);
+            
+            osc.connect(amp);
+            amp.connect(crackleGain);
+            osc.start(0);
+            osc.stop(this.ctx.currentTime + 0.02);
+          }
+        }, crackleInterval);
+
+        this.activeNodes.push({
+          stop: () => clearInterval(crackleTimer),
+          disconnect: () => {}
+        });
+
+        this.playBackingPad(mood, 0.08);
+
+      } else if (sound === 'forest') {
+        const buffer = this.createNoiseBuffer('pink');
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 400;
+        filter.Q.value = 0.5;
+        const windGain = this.ctx.createGain();
+        windGain.gain.value = 0.2 * gainMod;
+
+        noise.connect(filter);
+        filter.connect(windGain);
+        windGain.connect(this.masterGain);
+        noise.start(0);
+        this.activeNodes.push(noise);
+
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = 0.05;
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 150;
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start(0);
+        this.activeNodes.push(lfo);
+
+        const chirpInterval = mood === 'energised' ? 2500 : mood === 'calm' ? 5000 : mood === 'grinding' ? 8000 : 12000;
+        const chirpTimer = setInterval(() => {
+          if (!this.isPlaying || this.currentSound !== 'forest') {
+            clearInterval(chirpTimer);
+            return;
+          }
+          
+          const count = Math.floor(Math.random() * 2) + 1;
+          let startTime = this.ctx.currentTime;
+          for (let i = 0; i < count; i++) {
+            const osc = this.ctx.createOscillator();
+            const amp = this.ctx.createGain();
+            osc.type = 'sine';
+            
+            const baseFreq = 2500 + Math.random() * 1500;
+            osc.frequency.setValueAtTime(baseFreq, startTime);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, startTime + 0.08);
+            
+            amp.gain.setValueAtTime(0.0, startTime);
+            amp.gain.linearRampToValueAtTime(0.04, startTime + 0.02);
+            amp.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.12);
+            
+            osc.connect(amp);
+            amp.connect(this.masterGain);
+            
+            osc.start(startTime);
+            osc.stop(startTime + 0.13);
+            startTime += 0.15 + Math.random() * 0.1;
+          }
+        }, chirpInterval);
+
+        this.activeNodes.push({
+          stop: () => clearInterval(chirpTimer),
+          disconnect: () => {}
+        });
+
+        this.playBackingPad(mood, 0.08);
+
+      } else if (sound === 'cafe') {
+        const buffer = this.createNoiseBuffer('pink');
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = mood === 'tired' ? 200 : 350;
+        const chatterGain = this.ctx.createGain();
+        chatterGain.gain.value = 0.45 * gainMod;
+
+        noise.connect(filter);
+        filter.connect(chatterGain);
+        chatterGain.connect(this.masterGain);
+        noise.start(0);
+        this.activeNodes.push(noise);
+
+        const hum = this.ctx.createOscillator();
+        hum.type = 'sine';
+        hum.frequency.value = 60;
+        const humGain = this.ctx.createGain();
+        humGain.gain.value = 0.05;
+        hum.connect(humGain);
+        humGain.connect(this.masterGain);
+        hum.start(0);
+        this.activeNodes.push(hum);
+
+        const clinkInterval = mood === 'energised' ? 3000 : mood === 'grinding' ? 6000 : mood === 'calm' ? 8000 : 15000;
+        const clinkTimer = setInterval(() => {
+          if (!this.isPlaying || this.currentSound !== 'cafe') {
+            clearInterval(clinkTimer);
+            return;
+          }
+          
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const amp = this.ctx.createGain();
+          
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          
+          const f1 = 4000 + Math.random() * 2000;
+          const f2 = f1 * 1.5;
+          
+          osc1.frequency.value = f1;
+          osc2.frequency.value = f2;
+          
+          amp.gain.setValueAtTime(0.006 * (Math.random() * 0.5 + 0.5), this.ctx.currentTime);
+          amp.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.1);
+          
+          osc1.connect(amp);
+          osc2.connect(amp);
+          amp.connect(this.masterGain);
+          
+          osc1.start(0);
+          osc2.start(0);
+          osc1.stop(this.ctx.currentTime + 0.12);
+          osc2.stop(this.ctx.currentTime + 0.12);
+        }, clinkInterval);
+
+        this.activeNodes.push({
+          stop: () => clearInterval(clinkTimer),
+          disconnect: () => {}
+        });
+
+        this.playBackingPad(mood, 0.08);
+
+      } else if (sound === 'lofi') {
+        const staticBuffer = this.createNoiseBuffer('white');
+        const staticNoise = this.ctx.createBufferSource();
+        staticNoise.buffer = staticBuffer;
+        staticNoise.loop = true;
+        const staticFilter = this.ctx.createBiquadFilter();
+        staticFilter.type = 'highpass';
+        staticFilter.frequency.value = 4000;
+        const staticGain = this.ctx.createGain();
+        staticGain.gain.value = 0.03;
+
+        staticNoise.connect(staticFilter);
+        staticFilter.connect(staticGain);
+        staticGain.connect(this.masterGain);
+        staticNoise.start(0);
+        this.activeNodes.push(staticNoise);
+
+        const popTimer = setInterval(() => {
+          if (!this.isPlaying || this.currentSound !== 'lofi') {
+            clearInterval(popTimer);
+            return;
+          }
+          if (Math.random() > 0.7) {
+            const osc = this.ctx.createOscillator();
+            const amp = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800 + Math.random() * 1200, this.ctx.currentTime);
+            
+            amp.gain.setValueAtTime(0.015, this.ctx.currentTime);
+            amp.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.003);
+            
+            osc.connect(amp);
+            amp.connect(this.masterGain);
+            osc.start(0);
+            osc.stop(this.ctx.currentTime + 0.01);
+          }
+        }, 120);
+
+        this.activeNodes.push({
+          stop: () => clearInterval(popTimer),
+          disconnect: () => {}
+        });
+
+        this.playBackingPad(mood, 0.12);
+
+        const beatLength = (60 / tempo) * 4;
+        const playBeat = () => {
+          if (!this.isPlaying || this.currentSound !== 'lofi') return;
+          const now = this.ctx.currentTime;
+          
+          const triggerPercussion = (type, time, vol) => {
+            const osc = this.ctx.createOscillator();
+            const amp = this.ctx.createGain();
+            
+            if (type === 'kick') {
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(120, time);
+              osc.frequency.exponentialRampToValueAtTime(40, time + 0.12);
+              amp.gain.setValueAtTime(vol * 0.4, time);
+              amp.gain.linearRampToValueAtTime(0.0, time + 0.15);
+              osc.connect(amp);
+              amp.connect(this.masterGain);
+              osc.start(time);
+              osc.stop(time + 0.16);
+            } else if (type === 'snare') {
+              const buffer = this.createNoiseBuffer('white');
+              const noise = this.ctx.createBufferSource();
+              noise.buffer = buffer;
+              const filter = this.ctx.createBiquadFilter();
+              filter.type = 'bandpass';
+              filter.frequency.value = 1000;
+              const snareGain = this.ctx.createGain();
+              snareGain.gain.setValueAtTime(vol * 0.15, time);
+              snareGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.15);
+              
+              noise.connect(filter);
+              filter.connect(snareGain);
+              snareGain.connect(this.masterGain);
+              noise.start(time);
+              noise.stop(time + 0.16);
+
+              const oscBody = this.ctx.createOscillator();
+              const bodyGain = this.ctx.createGain();
+              oscBody.type = 'triangle';
+              oscBody.frequency.setValueAtTime(180, time);
+              bodyGain.gain.setValueAtTime(vol * 0.15, time);
+              bodyGain.gain.linearRampToValueAtTime(0.0, time + 0.08);
+              oscBody.connect(bodyGain);
+              bodyGain.connect(this.masterGain);
+              oscBody.start(time);
+              oscBody.stop(time + 0.09);
+            } else if (type === 'hihat') {
+              const buffer = this.createNoiseBuffer('white');
+              const noise = this.ctx.createBufferSource();
+              noise.buffer = buffer;
+              const filter = this.ctx.createBiquadFilter();
+              filter.type = 'highpass';
+              filter.frequency.value = 7000;
+              const hatGain = this.ctx.createGain();
+              hatGain.gain.setValueAtTime(vol * 0.03, time);
+              hatGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+              
+              noise.connect(filter);
+              filter.connect(hatGain);
+              hatGain.connect(this.masterGain);
+              noise.start(time);
+              noise.stop(time + 0.05);
+            }
+          };
+
+          const beat = 60 / tempo;
+          
+          if (mood !== 'tired') {
+            triggerPercussion('kick', now, 1.0);
+            triggerPercussion('hihat', now, 0.8);
+            triggerPercussion('hihat', now + beat * 0.5, 0.5);
+            
+            triggerPercussion('snare', now + beat, 1.0);
+            triggerPercussion('hihat', now + beat, 0.8);
+            triggerPercussion('hihat', now + beat * 1.5, 0.5);
+            
+            triggerPercussion('hihat', now + beat * 2, 0.8);
+            triggerPercussion('kick', now + beat * 2.5, 0.8);
+            triggerPercussion('hihat', now + beat * 2.5, 0.5);
+            
+            triggerPercussion('snare', now + beat * 3, 1.0);
+            triggerPercussion('hihat', now + beat * 3, 0.8);
+            triggerPercussion('hihat', now + beat * 3.5, 0.5);
+          } else {
+            triggerPercussion('kick', now, 0.7);
+            triggerPercussion('hihat', now + beat * 0.5, 0.3);
+            triggerPercussion('hihat', now + beat * 1.5, 0.3);
+            triggerPercussion('snare', now + beat * 2, 0.7);
+            triggerPercussion('hihat', now + beat * 2.5, 0.3);
+            triggerPercussion('hihat', now + beat * 3.5, 0.3);
+          }
+        };
+
+        playBeat();
+        const beatTimer = setInterval(playBeat, beatLength * 1000);
+        this.activeNodes.push({
+          stop: () => clearInterval(beatTimer),
+          disconnect: () => {}
+        });
+      }
+    },
+
+    playBackingPad(mood, volume) {
+      const chords = {
+        calm: [
+          [146.83, 185.00, 220.00, 277.18],
+          [196.00, 246.94, 293.66, 369.99],
+          [130.81, 164.81, 196.00, 246.94],
+          [174.61, 220.00, 261.63, 329.63]
+        ],
+        energised: [
+          [293.66, 369.99, 440.00, 554.37],
+          [392.00, 493.88, 587.33, 739.99],
+          [261.63, 329.63, 392.00, 493.88],
+          [349.23, 440.00, 523.25, 659.25]
+        ],
+        grinding: [
+          [110.00, 165.00, 220.00, 330.00],
+          [146.83, 220.00, 293.66, 440.00],
+          [130.81, 196.00, 261.63, 392.00],
+          [164.81, 246.94, 329.63, 493.88]
+        ],
+        tired: [
+          [73.42, 110.00, 146.83, 185.00],
+          [98.00, 146.83, 196.00, 246.94],
+          [65.41, 98.00, 130.81, 164.81],
+          [87.31, 130.81, 174.61, 220.00]
+        ]
+      };
+
+      const activeProg = chords[mood] || chords['calm'];
+      let chordIdx = 0;
+      
+      const tempo = mood === 'calm' || mood === 'tired' ? 90 : 120;
+      const chordDuration = (60 / tempo) * 8;
+      
+      const playChord = () => {
+        if (!this.isPlaying) return;
+        const notes = activeProg[chordIdx];
+        const now = this.ctx.currentTime;
+        const decay = chordDuration * 0.95;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(mood === 'tired' || mood === 'calm' ? 300 : 650, now);
+        filter.frequency.exponentialRampToValueAtTime(150, now + decay);
+        filter.connect(this.masterGain);
+
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const oscGain = this.ctx.createGain();
+          
+          osc.type = mood === 'grinding' ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          
+          if (this.currentSound === 'lofi' || mood === 'tired') {
+            osc.frequency.linearRampToValueAtTime(freq + (Math.random() * 2 - 1), now + decay);
+          }
+
+          oscGain.gain.setValueAtTime(0.0, now);
+          oscGain.gain.linearRampToValueAtTime(volume * 0.25, now + 0.5);
+          oscGain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          
+          osc.start(now);
+          osc.stop(now + decay);
+        });
+
+        chordIdx = (chordIdx + 1) % activeProg.length;
+      };
+
+      playChord();
+      const chordTimer = setInterval(playChord, chordDuration * 1000);
+      this.activeNodes.push({
+        stop: () => clearInterval(chordTimer),
+        disconnect: () => {}
+      });
+    }
+  };
+
+  function selectSound(btn, icon, name) {
+    document.querySelectorAll('.sound-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('mcIcon').textContent = icon;
+    document.getElementById('mcName').textContent = name;
+    document.getElementById('mcSub').textContent = 'Ambient · Looping';
+    soundElapsedSec = 0;
+    updateSoundTime();
+    
+    const soundKey = btn.dataset.sound || 'rain';
+    FocusAudioEngine.setSound(soundKey);
+    
+    if (!soundPlaying) {
+      soundPlaying = true;
+      document.getElementById('soundPlayBtn').textContent = '⏸';
+      document.getElementById('soundPill').textContent = 'PLAYING';
+      document.getElementById('soundPill').className = 'pill blue';
+    }
+    FocusAudioEngine.start();
+    
+    showToast(icon, `Now playing: ${name}`);
+  }
+
+  function toggleSound() {
+    soundPlaying = !soundPlaying;
+    if (soundPlaying) {
+      FocusAudioEngine.start();
+    } else {
+      FocusAudioEngine.stop();
+    }
+    document.getElementById('soundPlayBtn').textContent = soundPlaying ? '⏸' : '▶';
+    document.getElementById('soundPill').textContent = soundPlaying ? 'PLAYING' : 'PAUSED';
+    document.getElementById('soundPill').className = soundPlaying ? 'pill blue' : 'pill';
+    showToast(soundPlaying ? '▶' : '⏸', soundPlaying ? 'Sound resumed' : 'Sound paused');
+  }
+
+  function updateSoundTime() {
+    const m = Math.floor(soundElapsedSec / 60);
+    const s = soundElapsedSec % 60;
+    document.getElementById('soundElapsed').textContent =
+      `${m}:${s.toString().padStart(2, '0')}`;
+    const fillPercent = (soundElapsedSec % 300) / 300 * 100;
+    document.getElementById('soundSliderFill').style.width = fillPercent + '%';
+  }
+
+  // Sound timeline ticker
+  soundInterval = setInterval(() => {
+    if (soundPlaying) {
+      soundElapsedSec++;
+      updateSoundTime();
+    }
+  }, 1000);
+
+  // Volume control listener
+  document.getElementById('volSlider').addEventListener('input', () => {
+    FocusAudioEngine.updateVolume();
+  });
+
+  // ─────────── MOOD SELECTOR ───────────
+  function selectMood(el) {
+    document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('active'));
+    el.classList.add('active');
+    const mood = el.dataset.mood || 'energised';
+    
+    FocusAudioEngine.setMood(mood);
+    
+    showToast('🎭', `Mood set to: ${mood.charAt(0).toUpperCase() + mood.slice(1)}`);
+  }
+
+  // ─────────── FOCUS COACH (AI Engine with Local Fallbacks) ───────────
+  const getCoachMessages = () => {
+    const name = localStorage.getItem('ff_user_name') || 'User';
+    return [
+      `You're crushing it today, ${name}! 🔥 3 Pomodoros done and 87% focus score — you're in the zone. Stay disciplined for this last stretch and you'll hit today's goal!`,
+      "Great momentum! 💪 Your consistency score is at 92% — that's top-tier. Remember: deep work compounds over time. Keep stacking those focused sessions.",
+      `Hey ${name}, noticed your energy dip after lunch yesterday. Try a 1-minute stretch before your next session — it boots oxygen flow! 🚶‍♂️`,
+      "You've been in front of the screen for a while now. 🧠 Take a micro-break: even 20 seconds of looking 20 feet away helps relax your eyes.",
+      "Your focus flow is looking sharp! Keep block-building your goals piece by piece. 🏆"
+    ];
+  };
+
+  const coachTipSets = [
+    [
+      { icon: '💡', text: 'Use the next break to hydrate and stretch — it boosts deep work capacity.' },
+      { icon: '🎯', text: 'Check your roadmap next — small milestones build big results.' },
+      { icon: '⏰', text: 'Protect your peak hour. Mute notifications and dive deep.' }
+    ],
+    [
+      { icon: '🧠', text: 'Try the 2-minute rule: if a task takes < 2 min, do it immediately.' },
+      { icon: '📊', text: 'Your deep work score peaks when you work early. Protect that slot.' },
+      { icon: '🎵', text: 'Switch to a Calm mood sound when tackling difficult debug blocks.' }
+    ],
+    [
+      { icon: '💤', text: 'Sleep quality affects focus. Aim for consistent wake hours.' },
+      { icon: '🌿', text: 'Add simple desk greenery — studies show plants boost concentration.' },
+      { icon: '⚡', text: 'Batch minor emails or chores together to prevent focus leak.' }
+    ]
+  ];
+
+  async function fetchAICoachTip() {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === "" || GEMINI_API_KEY.startsWith("YOUR_GEMINI")) {
+      throw new Error("No API key configured");
+    }
+
+    const name = localStorage.getItem('ff_user_name') || 'User';
+    const activeMood = document.querySelector('.mood-item.active')?.dataset.mood || 'energised';
+    
+    let habits = [];
+    let goals = [];
+    let tasksData = [];
+    let focusSessions = [];
+    
+    try { habits = JSON.parse(localStorage.getItem('ff_habits_v2')) || []; } catch(e) {}
+    try { goals = JSON.parse(localStorage.getItem('ff_goals_v1')) || []; } catch(e) {}
+    try { tasksData = JSON.parse(localStorage.getItem('tasks')) || []; } catch(e) {}
+    try { focusSessions = JSON.parse(localStorage.getItem('focusSessions')) || []; } catch(e) {}
+
+    const stateSummary = {
+      userMood: activeMood,
+      currentRound: POM.currentSession,
+      isBreakState: POM.isBreak,
+      timeLeftInSeconds: POM.timeLeft,
+      completedSessionsCount: POM.completedSessions,
+      totalSessionsPerSet: POM.sessionsPerSet,
+      todayCompletedTasks: tasksData.filter(t => t.done).length,
+      todayTotalTasks: tasksData.length,
+      todayCompletedFocusDurationMinutes: Math.round(focusSessions.reduce((acc, s) => acc + (s.duration || 0), 0) / 60),
+      habitsList: habits.map(h => h.name)
+    };
+
+    const SYS = `You are FlowBot, the user's elite AI productivity coach.
+Analyze the user's current session state, tasks, and habits to generate a highly personalized, direct, and motivating coaching message, along with 3 short micro-tips.
+
+Output ONLY a valid JSON object. No markdown, no fences, no explanation.
+
+JSON Schema:
+{
+  "message": "2-3 sentences of direct, encouraging, and actionable coaching advice. Address the user as ${name}. Motivate them based on their mood (${activeMood}) and current session state.",
+  "tips": [
+    {
+      "icon": "a single relevant emoji",
+      "text": "A brief specific tip (under 80 characters) to help them stay focused or execute better right now."
+    }
+  ]
+}
+
+Rules:
+- Generate exactly 3 tips.
+- Keep tips highly tactical and brief.
+- Output ONLY raw JSON.`;
+
+    const USR = `Here is my current productivity state:
+${JSON.stringify(stateSummary, null, 2)}
+
+Provide me with a fresh coaching tip and message.`;
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYS }] },
+        contents: [{ role: 'user', parts: [{ text: USR }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          maxOutputTokens: 1024
+        }
+      })
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP error ${res.status}`);
+    }
+
+    const resData = await res.json();
+    const cand = resData?.candidates?.[0];
+    if (!cand) throw new Error("No candidate returned");
+
+    const raw = (cand.content?.parts || []).map(p => p.text || '').join('').trim();
+    const clean = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/, '').trim();
+    
+    return JSON.parse(clean);
+  }
+
+  let coachIdx = 0;
+  let isCoachLoading = false;
+  async function getNewTip() {
+    if (isCoachLoading) return;
+    
+    const coachBtn = document.getElementById('coachBtn');
+    const msgEl = document.getElementById('coachMsg');
+    const tipsEl = document.getElementById('coachTips');
+    
+    if (coachBtn) {
+      coachBtn.textContent = '✦ Querying AI...';
+      coachBtn.disabled = true;
+    }
+    isCoachLoading = true;
+    
+    try {
+      const data = await fetchAICoachTip();
+      if (data && data.message && data.tips) {
+        msgEl.style.opacity = '0';
+        setTimeout(() => {
+          msgEl.textContent = data.message;
+          msgEl.style.opacity = '1';
+          
+          tipsEl.innerHTML = data.tips.map(t =>
+            `<div class="coach-tip"><span class="icon">${t.icon || '💡'}</span> <span>${t.text}</span></div>`
+          ).join('');
+        }, 300);
+        showToast('🤖', 'AI Coach suggestions loaded!');
+      } else {
+        throw new Error("Invalid format");
+      }
+    } catch(err) {
+      console.warn("AI Coach failed or no API key, using local fallback:", err);
+      
+      const msgs = getCoachMessages();
+      coachIdx = (coachIdx + 1) % msgs.length;
+      const tipIdx = coachIdx % coachTipSets.length;
+      
+      msgEl.style.opacity = '0';
+      setTimeout(() => {
+        msgEl.textContent = msgs[coachIdx];
+        msgEl.style.opacity = '1';
+        
+        tipsEl.innerHTML = coachTipSets[tipIdx].map(t =>
+          `<div class="coach-tip"><span class="icon">${t.icon}</span> <span>${t.text}</span></div>`
+        ).join('');
+      }, 300);
+      showToast('🤖', 'Coaching insight updated!');
+    } finally {
+      if (coachBtn) {
+        coachBtn.textContent = '★ Get New Tip';
+        coachBtn.disabled = false;
+      }
+      isCoachLoading = false;
+    }
+  }
+
+  // Initialize coach msg
+  const msgEl = document.getElementById('coachMsg');
+  if(msgEl) msgEl.textContent = getCoachMessages()[0];
+
+  // ─────────── QUICK START ───────────
+  function startTemplate(name, focusMins, sessions) {
+    clearInterval(POM.interval);
+    POM.isRunning = false;
+    POM.isBreak = false;
+    POM.currentSession = 1;
+    POM.completedSessions = 0;
+
+    document.getElementById('settingFocus').value = focusMins;
+    document.getElementById('settingSessions').value = sessions;
+    
+    saveSettings(true);
+
+    POM.timeLeft = POM.focusDuration;
+    updatePomUI();
+
+    showToast('🚀', `${name} template loaded! Hit play to start.`);
+    document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ─────────── SETTINGS LOGIC ───────────
+  function loadSettings() {
+    const s = JSON.parse(localStorage.getItem('pomSettings') || '{"focus":25,"short":5,"long":15,"sessions":4}');
+    document.getElementById('settingFocus').value = s.focus;
+    document.getElementById('settingShort').value = s.short;
+    document.getElementById('settingLong').value = s.long;
+    document.getElementById('settingSessions').value = s.sessions;
+    
+    POM.focusDuration = s.focus * 60;
+    POM.shortBreak = s.short * 60;
+    POM.longBreak = s.long * 60;
+    POM.sessionsPerSet = s.sessions;
+    if(!POM.isRunning) POM.timeLeft = POM.focusDuration;
+    updatePomUI();
+  }
+
+  function saveSettings(silent = false) {
+    const focus = parseInt(document.getElementById('settingFocus').value) || 25;
+    const short = parseInt(document.getElementById('settingShort').value) || 5;
+    const long = parseInt(document.getElementById('settingLong').value) || 15;
+    const sessions = parseInt(document.getElementById('settingSessions').value) || 4;
+    
+    localStorage.setItem('pomSettings', JSON.stringify({ focus, short, long, sessions }));
+    
+    POM.focusDuration = focus * 60;
+    POM.shortBreak = short * 60;
+    POM.longBreak = long * 60;
+    POM.sessionsPerSet = sessions;
+    
+    if (!POM.isRunning) {
+      POM.timeLeft = POM.isBreak ? (POM.currentSession >= POM.sessionsPerSet ? POM.longBreak : POM.shortBreak) : POM.focusDuration;
+      updatePomUI();
+    }
+    if (!silent) showToast('✅', 'Settings saved successfully!');
+  }
+
+  document.addEventListener('DOMContentLoaded', loadSettings);
+
+  // ─────────── SIDEBAR NAV ───────────
+  document.querySelectorAll('.sb-item').forEach(item => {
+    item.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ─────────── KEYBOARD SHORTCUTS ───────────
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    switch(e.key.toLowerCase()) {
+      case ' ':
+        e.preventDefault();
+        togglePom();
+        break;
+      case 'r':
+        if (!e.ctrlKey && !e.metaKey) resetPom();
+        break;
+      case 's':
+        if (!e.ctrlKey && !e.metaKey) skipPom();
+        break;
+      case 'm':
+        toggleSound();
+        break;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Welcome · FocusFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #0c0b09;
+    --card:    #191610;
+    --gold:    #c8902a;
+    --gold-lt: #e8a830;
+    --gold-dk: #7a5010;
+    --text:    #ece4d4;
+    --tmid:    #9a8a6a;
+    --muted:   #5a5038;
+    --sans: 'Inter', sans-serif;
+    --display: 'Space Grotesk', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  /* Ambient Background Glow */
+  .glow-bg {
+    position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,144,42,0.08), transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    animation: pulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+    100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  }
+
+  /* Step Container */
+  .step-container {
+    position: relative; z-index: 10;
+    width: 100%; max-width: 520px;
+    padding: 40px; text-align: center;
+  }
+
+  /* Individual Steps */
+  .step {
+    position: absolute; top: 50%; left: 50%; width: 100%;
+    transform: translate(-50%, -40%);
+    opacity: 0; pointer-events: none;
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; flex-direction: column; align-items: center; gap: 24px;
+  }
+  .step.active {
+    transform: translate(-50%, -50%);
+    opacity: 1; pointer-events: auto;
+  }
+  .step.exit {
+    transform: translate(-50%, -60%);
+    opacity: 0; pointer-events: none;
+  }
+
+  /* Typography */
+  h1 { font-family: var(--display); font-size: 38px; font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; line-height: 1.2; }
+  h1 span.accent {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold-dk);
+    position: relative;
+    display: inline-block;
+  }
+  h1 span.accent::after {
+    content: attr(data-text);
+    position: absolute; left: 0; top: 0;
+    color: var(--gold);
+    clip-path: inset(0 100% 0 0);
+    animation: fillIn 1.4s 0.6s cubic-bezier(.77,0,.18,1) forwards;
+  }
+  @keyframes fillIn { to { clip-path: inset(0 0% 0 0); } }
+  
+  p { font-size: 15px; color: var(--tmid); line-height: 1.5; margin-bottom: 16px; }
+
+  /* Eyebrow */
+  .eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: .18em;
+    color: var(--gold); text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: -10px;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: ''; height: 1px; width: 20px; background: var(--gold-dk);
+  }
+
+  /* Inputs & Controls */
+  input[type="text"] {
+    width: 100%; background: transparent; border: none;
+    border-bottom: 2px solid var(--muted);
+    color: var(--text); font-size: 24px; font-weight: 600; font-family: var(--sans);
+    text-align: center; padding: 12px 0; outline: none;
+    transition: border-color 0.3s;
+  }
+  input[type="text"]:focus { border-color: var(--gold); }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+    color: #0c0b09; font-weight: 700; font-family: var(--sans);
+    border: none; border-radius: 30px; padding: 14px 32px;
+    font-size: 14px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(200,144,42,0.2);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(200,144,42,0.3); }
+
+  .btn-outline {
+    background: transparent; border: 1px solid var(--muted);
+    color: var(--tmid); font-weight: 600; font-family: var(--sans);
+    border-radius: 30px; padding: 12px 28px;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--text); color: var(--text); }
+
+  /* Motivation Selection */
+  .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
+  .option-card {
+    background: var(--card); border: 1px solid var(--muted); border-radius: 12px;
+    padding: 16px; text-align: left; cursor: pointer; transition: all 0.2s;
+  }
+  .option-card:hover { border-color: var(--gold); background: rgba(200,144,42,0.05); }
+  .option-card.selected { border-color: var(--gold); background: rgba(200,144,42,0.1); box-shadow: 0 0 10px rgba(200,144,42,0.2); }
+  .opt-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .opt-desc { font-size: 12px; color: var(--tmid); }
+
+  /* Loading Bar */
+  .loader-track { width: 100%; height: 4px; background: var(--muted); border-radius: 2px; overflow: hidden; margin-top: 20px; }
+  .loader-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-lt), var(--gold));
+    background-size: 200% 100%;
+    width: 0%;
+    transition: width 3.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    animation: loaderShimmer 1.5s infinite linear;
+  }
+  @keyframes loaderShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .status-text { font-size: 12px; color: var(--tmid); letter-spacing: 1px; text-transform: uppercase; margin-top: 10px; font-weight: 700;}
+
+  /* Animated Loader Logo & Concentric Waves */
+  .loader-logo-wrap {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-core {
+    width: 44px;
+    height: 44px;
+    background: radial-gradient(circle at 35% 35%, var(--gold-lt), var(--gold-dk));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #0c0b09;
+    font-weight: bold;
+    box-shadow: 0 0 30px rgba(200, 144, 42, 0.6);
+    z-index: 3;
+    animation: corePulse 2s ease-in-out infinite alternate;
+  }
+  .orbit-ring {
+    position: absolute;
+    border: 1.5px solid transparent;
+    border-radius: 50%;
+  }
+  .orbit-ring-outer {
+    width: 80px;
+    height: 80px;
+    border-top-color: var(--gold);
+    border-bottom-color: rgba(200, 144, 42, 0.1);
+    border-left-color: var(--gold);
+    border-right-color: rgba(200, 144, 42, 0.1);
+    animation: orbitSpin 1.8s linear infinite;
+    z-index: 1;
+  }
+  .orbit-ring-inner {
+    width: 62px;
+    height: 62px;
+    border-top-color: rgba(200, 144, 42, 0.1);
+    border-bottom-color: var(--gold-lt);
+    border-left-color: rgba(200, 144, 42, 0.1);
+    border-right-color: var(--gold-lt);
+    animation: orbitSpinRev 1.2s linear infinite;
+    z-index: 2;
+  }
+  
+  /* Ripples radiating outward */
+  .pulse-ring {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border: 1px solid rgba(200, 144, 42, 0.3);
+    border-radius: 50%;
+    opacity: 0;
+    z-index: 0;
+  }
+  .ring-1 { animation: ringPulse 2.5s infinite cubic-bezier(0.1, 0.8, 0.3, 1); }
+  .ring-2 { animation: ringPulse 2.5s infinite cubic-bezier(0.1, 0.8, 0.3, 1) 1.25s; }
+
+  /* Floating spiral dust particles */
+  .loader-dust {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--gold-lt);
+    border-radius: 50%;
+    filter: blur(0.5px);
+    opacity: 0;
+    z-index: 1;
+  }
+  .dust-1 { animation: dustFloat1 3s infinite linear; }
+  .dust-2 { animation: dustFloat2 2.5s infinite linear 0.5s; }
+  .dust-3 { animation: dustFloat3 3.5s infinite linear 1s; }
+  .dust-4 { animation: dustFloat4 2.8s infinite linear 1.5s; }
+  
+  @keyframes orbitSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes orbitSpinRev {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes corePulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 20px rgba(200, 144, 42, 0.4); }
+    100% { transform: scale(1.05); box-shadow: 0 0 35px rgba(200, 144, 42, 0.7); }
+  }
+  @keyframes ringPulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes dustFloat1 {
+    0% { transform: rotate(0deg) translateX(40px) scale(0.5); opacity: 0; }
+    50% { opacity: 0.8; }
+    100% { transform: rotate(180deg) translateX(70px) scale(1.2); opacity: 0; }
+  }
+  @keyframes dustFloat2 {
+    0% { transform: rotate(90deg) translateX(40px) scale(1); opacity: 0; }
+    50% { opacity: 0.6; }
+    100% { transform: rotate(270deg) translateX(85px) scale(0.4); opacity: 0; }
+  }
+  @keyframes dustFloat3 {
+    0% { transform: rotate(180deg) translateX(35px) scale(0.6); opacity: 0; }
+    50% { opacity: 0.7; }
+    100% { transform: rotate(360deg) translateX(65px) scale(1); opacity: 0; }
+  }
+  @keyframes dustFloat4 {
+    0% { transform: rotate(270deg) translateX(45px) scale(0.8); opacity: 0; }
+    50% { opacity: 0.5; }
+    100% { transform: rotate(450deg) translateX(75px) scale(0.2); opacity: 0; }
+  }
+
+  /* Status Subtitle with Organic Focus Changes */
+  .status-subtitle {
+    font-size: 13px;
+    color: var(--tmid);
+    letter-spacing: 0.5px;
+    min-height: 20px;
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    margin-top: 15px;
+  }
+  .status-subtitle.fade {
+    opacity: 0;
+    transform: scale(0.95);
+    filter: blur(2px);
+  }
+
+  /* Choices Grid */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-top: 10px;
+  }
+  @media (max-width: 480px) {
+    .choices-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .choice-card {
+    background: var(--card);
+    border: 1px solid var(--muted);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .choice-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(200, 144, 42, 0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .choice-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: 0 8px 24px rgba(200, 144, 42, 0.15);
+  }
+  .choice-card:hover::before {
+    opacity: 1;
+  }
+  .choice-emoji {
+    font-size: 32px;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 1;
+  }
+  .choice-card:hover .choice-emoji {
+    transform: scale(1.2) rotate(5deg);
+  }
+  .choice-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 1;
+  }
+  .choice-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: var(--display);
+  }
+  .choice-sub {
+    font-size: 11px;
+    color: var(--tmid);
+    line-height: 1.3;
+  }
+
+  /* Font & Reveal Animations for Returning User */
+  @keyframes tracking-eyebrow {
+    0% {
+      letter-spacing: 0.5em;
+      opacity: 0;
+    }
+    100% {
+      letter-spacing: 0.18em;
+      opacity: 1;
+    }
+  }
+
+  @keyframes tracking-title {
+    0% {
+      letter-spacing: -0.2em;
+      opacity: 0;
+      filter: blur(5px);
+    }
+    40% {
+      opacity: 0.6;
+    }
+    100% {
+      letter-spacing: -1px;
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+
+  @keyframes slide-fade-in {
+    0% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-eyebrow {
+    animation: tracking-eyebrow 1.2s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s both;
+  }
+
+  .animate-title {
+    animation: tracking-title 1.2s cubic-bezier(0.215, 0.610, 0.355, 1.000) 0.3s both;
+  }
+
+  .animate-p {
+    animation: slide-fade-in 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) 0.6s both;
+  }
+
+  .animate-grid {
+    animation: slide-fade-in 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) 0.8s both;
+  }
+
+  /* Backdrop Grid Overlay & Aurora */
+  .bg-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(200, 144, 42, 0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 144, 42, 0.015) 1px, transparent 1px);
+    background-size: 35px 35px;
+    background-position: center center;
+    opacity: 0;
+    z-index: 1;
+    transition: opacity 1.5s ease-in-out;
+    pointer-events: none;
+  }
+  body.loading-state .bg-grid {
+    opacity: 1;
+    animation: gridScroll 25s infinite linear;
+  }
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 35px 35px; }
+  }
+
+  body.loading-state .glow-bg {
+    animation: auroraShift 10s ease-in-out infinite alternate;
+    background: radial-gradient(circle, rgba(200,144,42,0.12), transparent 70%);
+  }
+  @keyframes auroraShift {
+    0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+    50% { transform: translate(-48%, -52%) rotate(90deg) scale(1.15); }
+    100% { transform: translate(-52%, -48%) rotate(180deg) scale(1); }
+  }
+
+  /* Counter-spinning ⊙ symbol inside the core */
+  .logo-core span {
+    display: inline-block;
+    animation: coreTextSpin 6s infinite linear;
+  }
+  @keyframes coreTextSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(-360deg); }
+  }
+
+  /* Flash overlay when construction completes */
+  .loader-flash {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 50%, rgba(200, 144, 42, 0.2), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+    transition: opacity 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  body.loading-complete .loader-flash {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-bg"></div>
+<div class="bg-grid"></div>
+
+<div class="step-container">
+  
+  <!-- Step 0: Intro -->
+  <div class="step" id="step-0">
+    <div style="width:60px;height:60px;background:radial-gradient(circle at 35% 35%,#eab840,#a06010);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 24px rgba(200,144,42,.4);margin-bottom:10px;">⊙</div>
+    <div class="eyebrow">Initialize</div>
+    <h1>Welcome to <span class="accent" data-text="FocusFlow">FocusFlow</span></h1>
+    <p>Your premium environment for deep work, discipline, and building a better future.</p>
+    <button class="btn-primary" onclick="nextStep(1)">Get Started</button>
+  </div>
+
+  <!-- Step 1: Name -->
+  <div class="step" id="step-1">
+    <h1>How should your workspace address you?</h1>
+    <p>Establish your identity within FocusFlow.</p>
+    <input type="text" id="inp-name" placeholder="Enter your name" autocomplete="off" onkeypress="if(event.key==='Enter') nextStep(2)"/>
+    <button class="btn-primary" onclick="nextStep(2)">Continue</button>
+  </div>
+
+  <!-- Step 2: Location -->
+  <div class="step" id="step-2">
+    <h1>Where are you focusing from?</h1>
+    <p>We use this to show live weather on your dashboard to keep you grounded.</p>
+    <div style="display:flex; gap:12px; margin-top:10px;">
+      <button class="btn-primary" id="btn-location" onclick="detectLocation()">📍 Auto-Detect</button>
+      <button class="btn-outline" onclick="nextStep(3)">Skip</button>
+    </div>
+    <div id="loc-status" class="status-text"></div>
+  </div>
+
+  <!-- Step 3: Motivation -->
+  <div class="step" id="step-3">
+    <h1>Choose your vibe.</h1>
+    <p>How do you want your workspace to motivate you?</p>
+    <div class="options-grid">
+      <div class="option-card selected" onclick="selectVibe('stoic', this)">
+        <div class="opt-title">Stoic & Hardcore</div>
+        <div class="opt-desc">"Discipline today, freedom tomorrow."</div>
+      </div>
+      <div class="option-card" onclick="selectVibe('zen', this)">
+        <div class="opt-title">Zen & Mindfulness</div>
+        <div class="opt-desc">"Quiet the mind, and the soul will speak."</div>
+      </div>
+      <div class="option-card" onclick="selectVibe('builder', this)">
+        <div class="opt-title">Builder & Tech</div>
+        <div class="opt-desc">"Code is poetry, execution is art."</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="finishSetup()">Construct Workspace</button>
+  </div>
+
+  <!-- Step 4: Loading -->
+  <div class="step" id="step-4">
+    <div class="loader-flash"></div>
+    <div class="loader-logo-wrap">
+      <div class="pulse-ring ring-1"></div>
+      <div class="pulse-ring ring-2"></div>
+      <div class="orbit-ring orbit-ring-outer"></div>
+      <div class="orbit-ring orbit-ring-inner"></div>
+      <div class="logo-core"><span>⊙</span></div>
+      <div class="loader-dust dust-1"></div>
+      <div class="loader-dust dust-2"></div>
+      <div class="loader-dust dust-3"></div>
+      <div class="loader-dust dust-4"></div>
+    </div>
+    <h1 id="build-title">Constructing Workspace</h1>
+    <div class="loader-track"><div class="loader-fill" id="loader"></div></div>
+    <div id="build-status-text" class="status-subtitle">Aligning orbit patterns...</div>
+  </div>
+
+  <!-- Step Return: Returning User -->
+  <div class="step" id="step-return">
+    <div class="eyebrow animate-eyebrow" style="margin-bottom:12px;">Welcome Back</div>
+    <h1 id="return-title" class="animate-title">Hello, <span>Name</span></h1>
+    <p style="margin-bottom: 8px;" class="animate-p">Select your focus for today</p>
+    <div class="choices-grid animate-grid">
+      <div class="choice-card" onclick="finishReturnSetup('Deep Focus')">
+        <div class="choice-emoji">⚡</div>
+        <div class="choice-info">
+          <div class="choice-title">Deep Focus</div>
+          <div class="choice-sub">Intense sprint, zero distractions</div>
+        </div>
+      </div>
+      <div class="choice-card" onclick="finishReturnSetup('Creative Flow')">
+        <div class="choice-emoji">🎨</div>
+        <div class="choice-info">
+          <div class="choice-title">Creative Flow</div>
+          <div class="choice-sub">Build, design & explore ideas</div>
+        </div>
+      </div>
+      <div class="choice-card" onclick="finishReturnSetup('Chill Review')">
+        <div class="choice-emoji">☕</div>
+        <div class="choice-info">
+          <div class="choice-title">Chill Review</div>
+          <div class="choice-sub">Plan, review & organize tasks</div>
+        </div>
+      </div>
+      <div class="choice-card" onclick="finishReturnSetup('Mindfulness')">
+        <div class="choice-emoji">🧘</div>
+        <div class="choice-info">
+          <div class="choice-title">Mindfulness</div>
+          <div class="choice-sub">Steady pace, remain present</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentStep = -1; // -1 means initializing
+  let userData = {
+    name: 'User',
+    city: null,
+    vibe: 'stoic'
+  };
+
+  // Initialize Logic
+  window.onload = () => {
+    const savedName = localStorage.getItem('ff_user_name');
+    if (savedName && savedName !== 'User') {
+      // Returning User
+      document.getElementById('return-title').innerHTML = `Hello, <span class="accent" data-text="${savedName}">${savedName}</span>`;
+      currentStep = 'return';
+      document.getElementById('step-return').classList.add('active');
+    } else {
+      // New User
+      currentStep = 0;
+      document.getElementById('step-0').classList.add('active');
+    }
+  };
+
+  function nextStep(n) {
+    if(currentStep === 1) {
+      let val = document.getElementById('inp-name').value.trim();
+      if(val) userData.name = val;
+    }
+
+    document.getElementById(`step-${currentStep}`).classList.remove('active');
+    document.getElementById(`step-${currentStep}`).classList.add('exit');
+    
+    currentStep = n;
+    
+    document.getElementById(`step-${currentStep}`).classList.add('active');
+    
+    if(currentStep === 1) {
+      setTimeout(() => document.getElementById('inp-name').focus(), 800);
+    }
+  }
+
+  function selectVibe(vibe, el) {
+    userData.vibe = vibe;
+    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function detectLocation() {
+    const btn = document.getElementById('btn-location');
+    const status = document.getElementById('loc-status');
+    btn.textContent = "Detecting...";
+    
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        const lat = position.coords.latitude.toFixed(4);
+        const lon = position.coords.longitude.toFixed(4);
+        
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+          const data = await res.json();
+          const city = data.address.city || data.address.town || data.address.village || "Unknown Location";
+          const country = data.address.country || "";
+          
+          userData.city = {
+            name: city,
+            country: country,
+            lat: parseFloat(lat),
+            lon: parseFloat(lon)
+          };
+          
+          btn.textContent = "📍 Detected!";
+          status.textContent = `Found: ${city}, ${country}`;
+          status.style.color = "var(--gold)";
+          
+          setTimeout(() => nextStep(3), 1500);
+        } catch(e) {
+          btn.textContent = "📍 Auto-Detect";
+          status.textContent = "Error detecting city. Please skip.";
+          status.style.color = "#e74c3c";
+        }
+      }, (error) => {
+        btn.textContent = "📍 Auto-Detect";
+        status.textContent = "Permission denied. Please skip.";
+        status.style.color = "#e74c3c";
+      });
+    } else {
+      status.textContent = "Geolocation not supported.";
+      status.style.color = "#e74c3c";
+    }
+  }
+
+  const statusMessages = [
+    "Establishing secure focus domain...",
+    "Synchronizing workspace telemetry...",
+    "Curating daily affirmations...",
+    "Calibrating micro-animations...",
+    "Constructing flow state parameters...",
+    "Almost there..."
+  ];
+
+  let statusInterval = null;
+
+  function startStatusRotation() {
+    const el = document.getElementById('build-status-text');
+    if (!el) return;
+    
+    let index = 0;
+    el.textContent = statusMessages[0];
+    
+    statusInterval = setInterval(() => {
+      index = (index + 1) % statusMessages.length;
+      el.classList.add('fade');
+      setTimeout(() => {
+        el.textContent = statusMessages[index];
+        el.classList.remove('fade');
+      }, 300);
+    }, 1200);
+  }
+
+  function finishSetup() {
+    // Save to LocalStorage
+    localStorage.setItem('ff_user_name', userData.name);
+    localStorage.setItem('ff_quote_style', userData.vibe);
+    if(userData.city) {
+      localStorage.setItem('ff_city_config', JSON.stringify(userData.city));
+    }
+    
+    // Set welcomed flag for session
+    sessionStorage.setItem('ff_welcomed', 'true');
+    
+    // Add loading body class
+    document.body.classList.add('loading-state');
+    
+    // Animate Loader
+    nextStep(4);
+    startStatusRotation();
+    
+    setTimeout(() => {
+      document.getElementById('loader').style.width = '100%';
+    }, 100);
+
+    setTimeout(() => {
+      document.getElementById('build-title').textContent = "Workspace Ready.";
+      if (statusInterval) clearInterval(statusInterval);
+      document.getElementById('build-status-text').textContent = "Welcome aboard.";
+      document.body.classList.add('loading-complete');
+    }, 3200);
+
+    // Redirect
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 3800);
+  }
+
+  function finishReturnSetup(intent) {
+    if(intent) localStorage.setItem('ff_daily_intent', intent);
+    
+    // Set welcomed flag for session
+    sessionStorage.setItem('ff_welcomed', 'true');
+    
+    // Add loading body class
+    document.body.classList.add('loading-state');
+    
+    document.getElementById(`step-return`).classList.remove('active');
+    document.getElementById(`step-return`).classList.add('exit');
+    
+    currentStep = 4;
+    document.getElementById(`step-4`).classList.add('active');
+    startStatusRotation();
+    
+    setTimeout(() => {
+      document.getElementById('loader').style.width = '100%';
+    }, 100);
+
+    setTimeout(() => {
+      document.getElementById('build-title').textContent = "Workspace Ready.";
+      if (statusInterval) clearInterval(statusInterval);
+      document.getElementById('build-status-text').textContent = "Redirecting to dashboard...";
+      document.body.classList.add('loading-complete');
+    }, 3200);
+
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 3800);
+  }
+</script>
+</body>
+</html>
