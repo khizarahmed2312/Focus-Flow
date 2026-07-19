@@ -252,11 +252,11 @@ html.page-ready .main { opacity: 1; transform: translateY(0); }
   font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500;
   display: flex; align-items: center; gap: 4px;
 }
-.task-tag.cat-backend  { background: rgba(230,126,34,.12); color: #e67e22; border: 1px solid rgba(230,126,34,.2); }
-.task-tag.cat-frontend { background: rgba(155,89,182,.12); color: #9b59b6; border: 1px solid rgba(155,89,182,.2); }
-.task-tag.cat-design   { background: rgba(231,76,60,.12);  color: #e74c3c; border: 1px solid rgba(231,76,60,.2); }
-.task-tag.cat-review   { background: rgba(39,174,96,.12);  color: #2ecc71; border: 1px solid rgba(39,174,96,.2); }
-.task-tag.cat-learning { background: rgba(230,126,34,.12); color: #e67e22; border: 1px solid rgba(230,126,34,.2); }
+.task-tag.cat-work     { background: rgba(230,126,34,.12); color: #e67e22; border: 1px solid rgba(230,126,34,.2); }
+.task-tag.cat-personal { background: rgba(155,89,182,.12); color: #9b59b6; border: 1px solid rgba(155,89,182,.2); }
+.task-tag.cat-learning { background: rgba(39,174,96,.12);  color: #27ae60; border: 1px solid rgba(39,174,96,.2); }
+.task-tag.cat-health   { background: rgba(231,76,60,.12);  color: #e74c3c; border: 1px solid rgba(231,76,60,.2); }
+.task-tag.cat-finance  { background: rgba(52,152,219,.12);  color: #3498db; border: 1px solid rgba(52,152,219,.2); }
 .task-tag.cat-other    { background: rgba(212,168,67,.1);  color: var(--gold); border: 1px solid rgba(212,168,67,.15); }
 
 .task-due  { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 3px; }
@@ -533,6 +533,24 @@ html.page-ready .main { opacity: 1; transform: translateY(0); }
     grid-template-columns: 1fr;
   }
 }
+
+.clear-tasks-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.clear-tasks-btn:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: rgba(231,76,60,0.05);
+}
 </style>
 </head>
 <body>
@@ -606,11 +624,11 @@ html.page-ready .main { opacity: 1; transform: translateY(0); }
             <option value="low">🟢 Low</option>
           </select>
           <select class="add-select" id="newTaskCategory">
-            <option value="cat-backend">Backend</option>
-            <option value="cat-frontend">Frontend</option>
-            <option value="cat-design">Design</option>
-            <option value="cat-review">Review</option>
+            <option value="cat-work">Work</option>
+            <option value="cat-personal">Personal</option>
             <option value="cat-learning">Learning</option>
+            <option value="cat-health">Health</option>
+            <option value="cat-finance">Finance</option>
             <option value="cat-other">Other</option>
           </select>
         </div>
@@ -655,7 +673,10 @@ html.page-ready .main { opacity: 1; transform: translateY(0); }
       <div class="panel">
         <div class="panel-hd">
           <div class="panel-title"><span class="dot"></span> TASK LIST</div>
-          <div id="taskPillCount" class="pill">14 tasks</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="clear-tasks-btn" onclick="clearAllTasks()" title="Clear all tasks">Clear All</button>
+            <div id="taskPillCount" class="pill">14 tasks</div>
+          </div>
         </div>
 
         <!-- Pending section -->
@@ -740,7 +761,7 @@ html.page-ready .main { opacity: 1; transform: translateY(0); }
         <div class="ai-gen-form">
           <div>
             <div class="ai-label">🎯 Your target role or goal</div>
-            <input class="ai-input" id="aiRole" placeholder="e.g. Full Stack Developer at Google"/>
+            <input class="ai-input" id="aiRole" placeholder="e.g. Learn UI Design / Plan a product launch / Study for finals"/>
           </div>
           <div>
             <div class="ai-label">🗓 Time frame</div>
@@ -760,11 +781,11 @@ html.page-ready .main { opacity: 1; transform: translateY(0); }
           </div>
           <div>
             <div class="ai-label">📌 Focus area (optional)</div>
-            <input class="ai-input" id="aiFocus" placeholder="e.g. DSA, system design, portfolio..."/>
+            <input class="ai-input" id="aiFocus" placeholder="e.g. Productivity, design, marketing..."/>
           </div>
           <div>
             <div class="ai-label">💬 Any specific context?</div>
-            <textarea class="ai-input" id="aiContext" rows="2" placeholder="e.g. I have an interview next week, working on FocusFlow app..."></textarea>
+            <textarea class="ai-input" id="aiContext" rows="2" placeholder="e.g. I have a demo next week, want to build consistent routines..."></textarea>
           </div>
           <button class="ai-generate-btn" onclick="generateTasks()" id="aiGenBtn">
             ✦ Generate Tasks with AI
@@ -832,10 +853,10 @@ let tasks = JSON.parse(localStorage.getItem('tasks') || 'null');
 if (!tasks || tasks.length === 0) {
   // Seed initial tasks dynamically relative to today
   tasks = [
-    { id: 1, title: 'Build authentication system', priority: 'high', category: 'cat-backend', time: '1h 30m', due: todayOffsetStr(0), done: false, topPriority: true },
-    { id: 2, title: 'Implement dashboard UI', priority: 'medium', category: 'cat-frontend', time: '2h', due: todayOffsetStr(1), done: false, topPriority: true },
-    { id: 3, title: 'Optimize database queries', priority: 'low', category: 'cat-backend', time: '1h', due: todayOffsetStr(3), done: false, topPriority: false },
-    { id: 4, title: 'Submit portfolio project', priority: 'low', category: 'cat-learning', time: '4h', due: todayOffsetStr(6), done: true, topPriority: false }
+    { id: 1, title: 'Prepare project presentation', priority: 'high', category: 'cat-work', time: '1h 30m', due: todayOffsetStr(0), done: false, topPriority: true },
+    { id: 2, title: 'Complete weekly shopping list', priority: 'medium', category: 'cat-personal', time: '45m', due: todayOffsetStr(1), done: false, topPriority: true },
+    { id: 3, title: 'Read two chapters of system design book', priority: 'low', category: 'cat-learning', time: '1h', due: todayOffsetStr(3), done: false, topPriority: false },
+    { id: 4, title: 'Morning 5k running session', priority: 'low', category: 'cat-health', time: '1h', due: todayOffsetStr(6), done: true, topPriority: false }
   ];
   localStorage.setItem('tasks', JSON.stringify(tasks));
 }
@@ -856,16 +877,16 @@ let nextId = tasks.reduce((max, t) => t.id >= max ? t.id + 1 : max, 1);
 //  RENDER
 // ══════════════════════════════════════════════════
 const catLabels = {
-  'cat-backend':'Backend','cat-frontend':'Frontend','cat-design':'Design',
-  'cat-review':'Review','cat-learning':'Learning','cat-other':'Other'
+  'cat-work':'Work','cat-personal':'Personal','cat-learning':'Learning',
+  'cat-health':'Health','cat-finance':'Finance','cat-other':'Other'
 };
 const catColors  = {
-  'cat-backend':'#e67e22','cat-frontend':'#9b59b6','cat-design':'#e74c3c',
-  'cat-review':'#27ae60','cat-learning':'#e67e22','cat-other':'#d4a843'
+  'cat-work':'#e67e22','cat-personal':'#9b59b6','cat-learning':'#27ae60',
+  'cat-health':'#e74c3c','cat-finance':'#3498db','cat-other':'#d4a843'
 };
 const catIcons = {
-  'cat-backend':'⚙️','cat-frontend':'💻','cat-design':'🎨',
-  'cat-review':'🔍','cat-learning':'📖','cat-other':'📌'
+  'cat-work':'💼','cat-personal':'🏠','cat-learning':'📖',
+  'cat-health':'🏃','cat-finance':'💵','cat-other':'📌'
 };
 
 function isOverdue(t) {
@@ -1101,6 +1122,76 @@ function deleteTask(id) {
   renderAll();
 }
 
+function clearAllTasks() {
+  const old = document.getElementById('confirm-modal');
+  if (old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'confirm-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)';
+  
+  modal.innerHTML = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;width:350px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:confirmFadeIn .2s ease;">
+      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+        ⚠️ Clear All Tasks
+      </div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:20px;">
+        Are you sure you want to clear all tasks? This action is permanent and cannot be undone.
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="confirm-cancel" style="background:none;border:1px solid var(--border);border-radius:8px;padding:8px 16px;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;">Cancel</button>
+        <button id="confirm-ok" style="background:var(--red);border:none;border-radius:8px;padding:8px 16px;color:white;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;">Clear All</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  if (!document.getElementById('confirm-anim-style')) {
+    const style = document.createElement('style');
+    style.id = 'confirm-anim-style';
+    style.textContent = `
+      @keyframes confirmFadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  const btnCancel = modal.querySelector('#confirm-cancel');
+  const btnOk = modal.querySelector('#confirm-ok');
+
+  btnCancel.onclick = () => modal.remove();
+  
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.remove();
+  };
+
+  btnCancel.onmouseover = () => {
+    btnCancel.style.borderColor = 'var(--gold)';
+    btnCancel.style.color = 'var(--gold)';
+  };
+  btnCancel.onmouseout = () => {
+    btnCancel.style.borderColor = 'var(--border)';
+    btnCancel.style.color = 'var(--muted)';
+  };
+
+  btnOk.onmouseover = () => {
+    btnOk.style.filter = 'brightness(1.15)';
+  };
+  btnOk.onmouseout = () => {
+    btnOk.style.filter = 'none';
+  };
+
+  btnOk.onclick = () => {
+    tasks = [];
+    saveTasks();
+    showToast('🗑', 'All tasks cleared');
+    renderAll();
+    modal.remove();
+  };
+}
+
 function editTask(id) {
   const t = tasks.find(x=>x.id===id);
   if (!t) return;
@@ -1200,12 +1291,12 @@ async function generateTasks() {
   document.getElementById('aiLoading').classList.add('show');
   document.getElementById('aiResults').innerHTML = '';
 
-  const prompt = `You are a productivity coach and software engineering mentor. Generate exactly 5 specific, actionable tasks for a developer.
+  const prompt = `You are a productivity coach. Generate exactly 5 specific, actionable tasks for someone.
 
 Target role/goal: ${role}
 Skill level: ${skill}
 Timeframe: ${timeframe}
-Focus area: ${focus || 'general development'}
+Focus area: ${focus || 'general productivity'}
 Extra context: ${context || 'none'}
 
 Return ONLY a valid JSON array (no markdown code blocks, no explanation, no extra text, just raw JSON) with exactly 5 objects:
@@ -1213,7 +1304,7 @@ Return ONLY a valid JSON array (no markdown code blocks, no explanation, no extr
   {
     "title": "short task title (max 8 words)",
     "description": "one line explaining what to do and why it matters",
-    "category": "Backend | Frontend | Design | Review | Learning | Other",
+    "category": "Work | Personal | Learning | Health | Finance | Other",
     "priority": "high | medium | low",
     "time": "estimated time like 1h, 45m, 2h 30m",
     "icon": "one relevant emoji"
@@ -1282,8 +1373,8 @@ Return ONLY a valid JSON array (no markdown code blocks, no explanation, no extr
     document.getElementById('aiLoading').classList.remove('show');
 
     const catMap = {
-      'Backend':'cat-backend','Frontend':'cat-frontend','Design':'cat-design',
-      'Review':'cat-review','Learning':'cat-learning','Other':'cat-other'
+      'Work':'cat-work','Personal':'cat-personal','Learning':'cat-learning',
+      'Health':'cat-health','Finance':'cat-finance','Other':'cat-other'
     };
 
     document.getElementById('aiResults').innerHTML = parsed.map((t,i) => `

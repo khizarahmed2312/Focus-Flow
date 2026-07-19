@@ -720,6 +720,9 @@
       width: 100%;
       justify-content: flex-end;
     }
+    .history-list {
+      grid-template-columns: 1fr;
+    }
   }
   @media (max-width: 480px) {
     .stats-row {
@@ -1179,6 +1182,10 @@
         else $(this).removeClass('on');
       });
     });
+    $("#viewAllHistory").on("click", function() {
+      showAllHistory = !showAllHistory;
+      renderHistory();
+    });
   });
 </script>
 
@@ -1346,18 +1353,30 @@
     renderHistory();
   }
 
+  let showAllHistory = false;
+
   function renderHistory() {
     const list = document.getElementById('historyList');
     if (!list) return;
     const sessions = JSON.parse(localStorage.getItem('focusSessions')||"[]");
     
+    const btn = document.getElementById('viewAllHistory');
+    if (btn) {
+      if (sessions.length <= 5) {
+        btn.style.display = 'none';
+      } else {
+        btn.style.display = 'inline';
+        btn.textContent = showAllHistory ? 'Show Less ←' : 'View All →';
+      }
+    }
+
     if (sessions.length === 0) {
       list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">No sessions completed yet. Start focusing!</div>';
       return;
     }
 
-    // Render up to 5 most recent sessions
-    const recent = sessions.slice(0, 5);
+    // Render up to 5 most recent sessions unless showAllHistory is true
+    const recent = showAllHistory ? sessions : sessions.slice(0, 5);
     list.innerHTML = recent.map(s => {
       const d = new Date(s.date);
       const day = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
@@ -2530,7 +2549,7 @@
     let tasksData = [];
     let focusSessions = [];
     
-    try { habits = JSON.parse(localStorage.getItem('ff_habits_v2')) || []; } catch(e) {}
+    try { habits = JSON.parse(localStorage.getItem('habits')) || []; } catch(e) {}
     try { goals = JSON.parse(localStorage.getItem('ff_goals_v1')) || []; } catch(e) {}
     try { tasksData = JSON.parse(localStorage.getItem('tasks')) || []; } catch(e) {}
     try { focusSessions = JSON.parse(localStorage.getItem('focusSessions')) || []; } catch(e) {}

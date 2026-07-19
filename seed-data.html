@@ -80,18 +80,18 @@ function seedProfile() {
 // ═══════════════════════════════════════════════
 function seedTasks() {
   const tasks = [
-    { id:1, title:'Build authentication system with JWT tokens', priority:'high', category:'cat-backend', time:'2h 30m', due:dateKey(0), done:false, topPriority:true },
-    { id:2, title:'Design dashboard analytics cards', priority:'high', category:'cat-frontend', time:'1h 45m', due:dateKey(0), done:true, topPriority:true },
-    { id:3, title:'Implement dark mode toggle', priority:'medium', category:'cat-frontend', time:'1h', due:dateKey(0), done:true, topPriority:false },
-    { id:4, title:'Set up CI/CD pipeline with GitHub Actions', priority:'high', category:'cat-backend', time:'3h', due:dateKey(1), done:false, topPriority:true },
-    { id:5, title:'Write unit tests for API endpoints', priority:'medium', category:'cat-backend', time:'2h', due:dateKey(1), done:false, topPriority:false },
-    { id:6, title:'Create onboarding carousel component', priority:'medium', category:'cat-frontend', time:'1h 30m', due:dateKey(2), done:false, topPriority:false },
-    { id:7, title:'Optimize database queries for reports', priority:'low', category:'cat-backend', time:'1h', due:dateKey(3), done:false, topPriority:false },
-    { id:8, title:'Study system design patterns', priority:'low', category:'cat-learning', time:'2h', due:dateKey(4), done:false, topPriority:false },
-    { id:9, title:'Review pull request #47 — payment module', priority:'high', category:'cat-backend', time:'45m', due:dateKey(0), done:true, topPriority:false },
-    { id:10, title:'Fix responsive layout on mobile', priority:'medium', category:'cat-frontend', time:'1h', due:dateKey(-1), done:true, topPriority:false },
-    { id:11, title:'Deploy staging environment to Vercel', priority:'high', category:'cat-backend', time:'30m', due:dateKey(-1), done:true, topPriority:false },
-    { id:12, title:'Prepare presentation slides for demo day', priority:'high', category:'cat-learning', time:'2h', due:dateKey(0), done:false, topPriority:true },
+    { id:1, title:'Prepare quarterly report for team', priority:'high', category:'cat-work', time:'2h 30m', due:dateKey(0), done:false, topPriority:true },
+    { id:2, title:'Organize home office and workspace', priority:'high', category:'cat-personal', time:'1h 45m', due:dateKey(0), done:true, topPriority:true },
+    { id:3, title:'Complete online course module 5', priority:'medium', category:'cat-learning', time:'1h', due:dateKey(0), done:true, topPriority:false },
+    { id:4, title:'Plan weekly meal prep schedule', priority:'high', category:'cat-health', time:'1h', due:dateKey(1), done:false, topPriority:true },
+    { id:5, title:'Review monthly budget and expenses', priority:'medium', category:'cat-finance', time:'2h', due:dateKey(1), done:false, topPriority:false },
+    { id:6, title:'Schedule dentist appointment', priority:'medium', category:'cat-health', time:'30m', due:dateKey(2), done:false, topPriority:false },
+    { id:7, title:'Read two chapters of productivity book', priority:'low', category:'cat-learning', time:'1h', due:dateKey(3), done:false, topPriority:false },
+    { id:8, title:'Research investment options for savings', priority:'low', category:'cat-finance', time:'2h', due:dateKey(4), done:false, topPriority:false },
+    { id:9, title:'Reply to pending client emails', priority:'high', category:'cat-work', time:'45m', due:dateKey(0), done:true, topPriority:false },
+    { id:10, title:'Morning 30-min yoga routine', priority:'medium', category:'cat-health', time:'30m', due:dateKey(-1), done:true, topPriority:false },
+    { id:11, title:'Submit expense reimbursement form', priority:'high', category:'cat-work', time:'30m', due:dateKey(-1), done:true, topPriority:false },
+    { id:12, title:'Prepare presentation slides for demo day', priority:'high', category:'cat-work', time:'2h', due:dateKey(0), done:false, topPriority:true },
   ];
   localStorage.setItem('tasks', JSON.stringify(tasks));
   log('tasks', `${tasks.length} tasks (${tasks.filter(t=>t.done).length} done, ${tasks.filter(t=>!t.done).length} pending)`);

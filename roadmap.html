@@ -580,6 +580,55 @@ html.page-ready .page { opacity: 1; transform: translateY(0); }
     grid-template-columns: 1fr;
   }
 }
+
+.add-tasks-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-dk);
+  background: linear-gradient(135deg, rgba(212,168,67,0.1) 0%, rgba(212,168,67,0.02) 100%);
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 12px rgba(212,168,67,0.05);
+}
+.add-tasks-btn:hover {
+  background: linear-gradient(135deg, var(--gold-dk) 0%, var(--gold) 100%);
+  color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(212,168,67,0.2);
+}
+.add-tasks-btn:active {
+  transform: translateY(0);
+}
+
+.add-phase-tasks-btn {
+  background: none;
+  border: 1px solid var(--edge2);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sub);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.add-phase-tasks-btn:hover {
+  border-color: var(--gold-dk);
+  color: var(--gold);
+  background: rgba(212,168,67,0.08);
+}
 </style>
 </head>
 <body>
@@ -847,7 +896,10 @@ function renderRoadmap(d){
     <div class="market-badge" style="background:${d.demandBg||'rgba(61,186,110,.1)'};color:${d.demandColor||'#3dba6e'};border:1px solid ${d.demandBorder||'rgba(61,186,110,.2)'}">
       ${d.demandEmoji||'📈'} ${d.demandLabel||'High Demand'}
     </div>
-    <div style="font-size:11px;color:var(--mute);text-align:right;margin-top:4px">${d.category||''}</div>`;
+    <div style="font-size:11px;color:var(--mute);text-align:right;margin-top:4px">${d.category||''}</div>
+    <button class="add-tasks-btn" onclick="addRoadmapToTasks()" style="margin-top:12px;">
+      <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add to Tasks
+    </button>`;
 
   // Timeline pill
   document.getElementById('timelinePill').textContent=d.totalTimeline||'—';
@@ -868,6 +920,7 @@ function renderRoadmap(d){
           <span class="phase-seq">PHASE ${String(i+1).padStart(2,'0')}</span>
           <span class="phase-title">${ph.name}</span>
           <span class="phase-dur ${col.dur}">${ph.duration}</span>
+          <button class="add-phase-tasks-btn" onclick="addPhaseToTasks(${i})" title="Add this phase to tasks">+ Import Phase</button>
         </div>
         <div class="phase-desc">${ph.description}</div>
         <div class="skill-cloud">${skills}</div>
@@ -1073,6 +1126,127 @@ if (lastStr) {
     document.getElementById('emptyState').style.display = 'none';
     renderRoadmap(lastRoadmap);
   } catch(e) {}
+}
+
+function addRoadmapToTasks() {
+  const roadmapStr = localStorage.getItem('lastRoadmap');
+  if (!roadmapStr) {
+    toast('⚠️', 'No active roadmap found');
+    return;
+  }
+  
+  let roadmap;
+  try {
+    roadmap = JSON.parse(roadmapStr);
+  } catch (e) {
+    toast('⚠️', 'Failed to load roadmap data');
+    return;
+  }
+  
+  const phases = roadmap.phases || [];
+  if (phases.length === 0) {
+    toast('⚠️', 'Roadmap has no phases or milestones');
+    return;
+  }
+  
+  // Retrieve existing tasks
+  const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  
+  // Calculate next ID
+  let nextId = tasks.reduce((max, t) => t.id >= max ? t.id + 1 : max, 1);
+  
+  let addedCount = 0;
+  
+  // For each phase, add its milestones as tasks
+  phases.forEach((phase) => {
+    const milestones = phase.milestones || [];
+    milestones.forEach((milestone) => {
+      // Check if task already exists to prevent duplicate imports
+      const exists = tasks.some(t => t.title.toLowerCase() === milestone.toLowerCase());
+      if (!exists) {
+        tasks.push({
+          id: nextId++,
+          title: milestone,
+          priority: 'medium', // Default to medium
+          category: 'cat-learning', // Default category for learning path
+          time: phase.duration || '1w', // Use phase duration as time estimate hint
+          due: '', // No due date initially
+          done: false,
+          topPriority: false
+        });
+        addedCount++;
+      }
+    });
+  });
+  
+  if (addedCount > 0) {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    toast('✅', `Added ${addedCount} milestones to tasks!`);
+  } else {
+    toast('ℹ️', 'All milestones are already in your tasks');
+  }
+}
+
+function addPhaseToTasks(phaseIdx) {
+  const roadmapStr = localStorage.getItem('lastRoadmap');
+  if (!roadmapStr) {
+    toast('⚠️', 'No active roadmap found');
+    return;
+  }
+  
+  let roadmap;
+  try {
+    roadmap = JSON.parse(roadmapStr);
+  } catch (e) {
+    toast('⚠️', 'Failed to load roadmap data');
+    return;
+  }
+  
+  const phases = roadmap.phases || [];
+  const phase = phases[phaseIdx];
+  if (!phase) {
+    toast('⚠️', 'Phase not found');
+    return;
+  }
+  
+  const milestones = phase.milestones || [];
+  if (milestones.length === 0) {
+    toast('⚠️', 'This phase has no milestones');
+    return;
+  }
+  
+  // Retrieve existing tasks
+  const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  
+  // Calculate next ID
+  let nextId = tasks.reduce((max, t) => t.id >= max ? t.id + 1 : max, 1);
+  
+  let addedCount = 0;
+  
+  milestones.forEach((milestone) => {
+    // Check if task already exists
+    const exists = tasks.some(t => t.title.toLowerCase() === milestone.toLowerCase());
+    if (!exists) {
+      tasks.push({
+        id: nextId++,
+        title: milestone,
+        priority: 'medium',
+        category: 'cat-learning',
+        time: phase.duration || '1w',
+        due: '',
+        done: false,
+        topPriority: false
+      });
+      addedCount++;
+    }
+  });
+  
+  if (addedCount > 0) {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    toast('✅', `Added ${addedCount} tasks from Phase ${phaseIdx + 1}!`);
+  } else {
+    toast('ℹ️', 'All milestones from this phase are already in tasks');
+  }
 }
 </script>
 </body>

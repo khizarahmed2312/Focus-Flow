@@ -586,7 +586,7 @@ const GEMINI_MODEL = "gemini-2.5-flash-lite";
 
 /* ══ DATA ══════════════════════════════════════════ */
 const TODAY = new Date().toISOString().slice(0,10);
-const HKEY  = 'ff_habits_v2';
+const HKEY  = 'habits';
 const GKEY  = 'ff_goals_v1';
 let habits  = [];
 let goals   = [];
@@ -617,6 +617,10 @@ function calcStreak(c){
   if(!c||!c.length) return 0;
   const s=[...new Set(c)].sort().reverse();
   let st=0,ch=new Date(TODAY);
+  const todayStr = ch.toISOString().slice(0,10);
+  if (!s.includes(todayStr)) {
+    ch.setDate(ch.getDate() - 1);
+  }
   for(const iso of s){
     const cs=ch.toISOString().slice(0,10);
     if(iso===cs){st++;ch.setDate(ch.getDate()-1);}else if(iso<cs)break;
@@ -744,7 +748,7 @@ function renderDeepWork() {
 /* ══ STAT CARDS ══════════════════════════════════════ */
 function calculateFocusScore() {
   const hTotal = habits.length;
-  const avgHabit = hTotal > 0 ? Math.round(habits.reduce((s,h)=>s+rateOver(h.completions||[],activeRange),0)/hTotal) : 0;
+  const avgHabit = hTotal > 0 ? Math.round(habits.reduce((s,h)=>s+rateOver(h.completedDates||[],activeRange),0)/hTotal) : 0;
   
   const totalTasks = tasksData.length;
   const doneTasks = tasksData.filter(t => t.done).length;
@@ -755,7 +759,7 @@ function calculateFocusScore() {
   const targetHours = activeRange * 2; 
   const focusRate = targetHours > 0 ? Math.min(100, Math.round((sumHours/targetHours)*100)) : 0;
 
-  const bestStr = habits.reduce((m,h)=>Math.max(m,calcStreak(h.completions||[])), 0);
+  const bestStr = habits.reduce((m,h)=>Math.max(m,calcStreak(h.completedDates||[])), 0);
   const streakRate = Math.min(100, Math.round(bestStr/30 * 100));
 
   if(hTotal===0 && totalTasks===0 && sumHours===0) return {score:0, hab:0, foc:0, task:0, str:0, hours:0, avgRate:0, best:0};
@@ -895,9 +899,9 @@ function renderHabitBars(){
   const el=document.getElementById('hbar-list');
   if(!habits.length){ el.innerHTML='<div style="font-size:12px;color:var(--tdim);padding:20px 0;text-align:center">No habits yet. Add some to see performance.</div>'; return; }
   const data=[...habits].map(h=>({
-    name:h.name,emoji:h.emoji||'📋',color:h.color||'var(--gold)',
-    rate:rateOver(h.completions||[],activeRange),
-    streak:calcStreak(h.completions||[])
+    name:h.name,emoji:h.icon||'📋',color:h.color||'var(--gold)',
+    rate:rateOver(h.completedDates||[],activeRange),
+    streak:calcStreak(h.completedDates||[])
   })).sort((a,b)=>b.rate-a.rate);
   el.innerHTML=data.map(d=>`
     <div class="hbar-row">
@@ -922,7 +926,7 @@ function renderBestDays(){
     
     let hScore = 0;
     if(habits.length > 0){
-      const done = habits.filter(h=>(h.completions||[]).includes(iso)).length;
+      const done = habits.filter(h=>(h.completedDates||[]).includes(iso)).length;
       hScore = (done / habits.length) * 100;
     }
 
@@ -1067,7 +1071,7 @@ function renderCalendar(){
       if(!isFut){
         let hScore = 0;
         if(habits.length > 0){
-          const done = habits.filter(h=>(h.completions||[]).includes(iso)).length;
+          const done = habits.filter(h=>(h.completedDates||[]).includes(iso)).length;
           hScore = (done / habits.length) * 100;
         }
 
@@ -1096,13 +1100,13 @@ function renderStreakBoard(){
     el.innerHTML='<div style="font-size:12px;color:var(--tdim);text-align:center;padding:20px 0">No habits yet</div>';
     return;
   }
-  const ranked=[...habits].map(h=>({...h,streak:calcStreak(h.completions||[])})).sort((a,b)=>b.streak-a.streak);
+  const ranked=[...habits].map(h=>({...h,streak:calcStreak(h.completedDates||[])})).sort((a,b)=>b.streak-a.streak);
   const maxS=ranked[0]?.streak||1;
   const syms=['🥇','🥈','🥉'];
   el.innerHTML=ranked.map((h,i)=>`
     <div class="sb2-row">
       <div class="sb2-rank">${i<3?syms[i]:i+1}</div>
-      <div class="sb2-em">${h.emoji}</div>
+      <div class="sb2-em">${h.icon||'📋'}</div>
       <div class="sb2-info">
         <div class="sb2-name">${h.name}</div>
         <div class="sb2-track"><div class="sb2-fill" style="width:${(h.streak/maxS)*100}%;background:${h.color}"></div></div>
@@ -1170,10 +1174,10 @@ function deleteGoal(i){
 /* ══ AI INSIGHTS ══════════════════════════════════════ */
 function renderLocalAI(){
   const hTotal = habits.length;
-  const avgR = hTotal>0?Math.round(habits.reduce((s,h)=>s+rateOver(h.completions||[],activeRange),0)/hTotal):0;
-  const best = hTotal>0?[...habits].sort((a,b)=>calcStreak(b.completions||[])-calcStreak(a.completions||[]))[0]:null;
-  const worst = hTotal>1?[...habits].sort((a,b)=>rateOver(a.completions||[],activeRange)-rateOver(b.completions||[],activeRange))[0]:null;
-  const bestStreak = best?calcStreak(best.completions||[]):0;
+  const avgR = hTotal>0?Math.round(habits.reduce((s,h)=>s+rateOver(h.completedDates||[],activeRange),0)/hTotal):0;
+  const best = hTotal>0?[...habits].sort((a,b)=>calcStreak(b.completedDates||[])-calcStreak(a.completedDates||[]))[0]:null;
+  const worst = hTotal>1?[...habits].sort((a,b)=>rateOver(a.completedDates||[],activeRange)-rateOver(b.completedDates||[],activeRange))[0]:null;
+  const bestStreak = best?calcStreak(best.completedDates||[]):0;
 
   const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const dowCounts = [0,0,0,0,0,0,0];
@@ -1184,7 +1188,7 @@ function renderLocalAI(){
     const dow = d.getDay();
     let score = 0;
     if(hTotal > 0){
-      const done = habits.filter(h=>(h.completions||[]).includes(iso)).length;
+      const done = habits.filter(h=>(h.completedDates||[]).includes(iso)).length;
       score += (done/hTotal)*100;
     }
     score += Math.min(100, ((activityData[iso]||0)/2)*100);
@@ -1199,7 +1203,7 @@ function renderLocalAI(){
   const insightsData=[
     {
       icon:'🔥',border:'#c8902a',bg:'rgba(200,144,42,.07)',
-      title: best?`${best.emoji} "${best.name}" is your strongest habit`:'Start your first streak today',
+      title: best?`${best.icon||'📋'} "${best.name}" is your strongest habit`:'Start your first streak today',
       desc: best?`${bestStreak} days straight — this is your anchor habit. Protect it at all costs.`:'Pick one non-negotiable habit and mark it done every single day. That\'s all it takes.',
       chip:'Streak Leader',chipBg:'rgba(200,144,42,.12)',chipCol:'var(--gold-lt)'
     },
@@ -1211,8 +1215,8 @@ function renderLocalAI(){
     },
     {
       icon: worst?'⚠️':'💡',border:worst?'#c85050':'#4a9060',bg:worst?'rgba(200,80,80,.07)':'rgba(74,144,96,.07)',
-      title: worst?`${worst.emoji} "${worst.name}" is slipping`:'Consistency is your superpower',
-      desc: worst?`Only ${rateOver(worst.completions||[],activeRange)}% recently. Try habit stacking — pair it with something you already do daily.`:`${avgR}% completion rate puts you in the top tier. The key is protecting your non-zero days.`,
+      title: worst?`${worst.icon||'📋'} "${worst.name}" is slipping`:'Consistency is your superpower',
+      desc: worst?`Only ${rateOver(worst.completedDates||[],activeRange)}% recently. Try habit stacking — pair it with something you already do daily.`:`${avgR}% completion rate puts you in the top tier. The key is protecting your non-zero days.`,
       chip:worst?'Needs Attention':'Insight',chipBg:worst?'rgba(200,80,80,.12)':'rgba(74,144,96,.12)',chipCol:worst?'#e07060':'#6ab87a'
     },
     {
@@ -1251,7 +1255,7 @@ function renderLocalAI(){
 let isAILoading = false;
 
 function getFingerprint() {
-  const totalCompletions = habits.reduce((acc, h) => acc + (h.completions || []).length, 0);
+  const totalCompletions = habits.reduce((acc, h) => acc + (h.completedDates || []).length, 0);
   const doneTasks = tasksData.filter(t => t.done).length;
   return `${activeRange}_${habits.length}_${totalCompletions}_${focusSessions.length}_${doneTasks}`;
 }
@@ -1360,10 +1364,10 @@ async function fetchAIAnalysis(fingerprint) {
     overallProductivityScore: s.score,
     habits: habits.map(h => ({
       name: h.name,
-      emoji: h.emoji || '📋',
-      streak: calcStreak(h.completions || []),
-      completionRateOverRange: rateOver(h.completions || [], activeRange),
-      totalCompletions: (h.completions || []).length
+      emoji: h.icon || '📋',
+      streak: calcStreak(h.completedDates || []),
+      completionRateOverRange: rateOver(h.completedDates || [], activeRange),
+      totalCompletions: (h.completedDates || []).length
     })),
     goals: goals.map(g => ({
       name: g.name,
@@ -1516,7 +1520,7 @@ renderAll();
 
 // Cross-page live sync: when another tab updates localStorage, re-render
 window.addEventListener('storage', function(e) {
-  if(['tasks','focusSessions','ff_habits_v2','ff_goals_v1','ff_activity'].includes(e.key)){
+  if(['tasks','focusSessions','habits','ff_goals_v1','ff_activity'].includes(e.key)){
     try{ habits = JSON.parse(localStorage.getItem(HKEY))||[]; }catch(ex){}
     try{ goals  = JSON.parse(localStorage.getItem(GKEY))||[]; }catch(ex){}
     try{ tasksData = JSON.parse(localStorage.getItem('tasks'))||[]; }catch(ex){}

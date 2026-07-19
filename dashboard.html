@@ -243,12 +243,50 @@
       padding: 5px 10px;
       font-size: 11.5px;
       color: var(--tmid);
-      cursor: pointer
+      cursor: pointer;
+      position: relative;
     }
 
     .wkb svg {
       width: 11px;
-      height: 11px
+      height: 11px;
+      transition: transform 0.2s;
+    }
+    .wkb.open svg {
+      transform: rotate(180deg);
+    }
+
+    .wk-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: var(--card2);
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      padding: 4px;
+      min-width: 140px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.45);
+      z-index: 20;
+      display: none;
+    }
+    .wkb.open .wk-menu {
+      display: block;
+    }
+    .wk-opt {
+      padding: 7px 12px;
+      font-size: 11px;
+      color: var(--tmid);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .wk-opt:hover {
+      background: rgba(212,168,67,.08);
+      color: var(--gold);
+    }
+    .wk-opt.active {
+      color: var(--gold);
+      font-weight: 700;
     }
 
     /* CHART */
@@ -505,6 +543,25 @@
       display: flex;
       align-items: center;
       gap: 7px
+    }
+    .p3-clear-btn {
+      margin-left: auto;
+      background: none;
+      border: 1px solid var(--b2);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--tdim);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .p3-clear-btn:hover {
+      color: var(--gold-lt);
+      border-color: var(--gold-dk);
     }
 
     .p3l span {
@@ -1081,6 +1138,44 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* ── CHART INTERACTION ────────────────────── */
+    .chart-tooltip {
+      position: absolute;
+      background: var(--card2);
+      border: 1px solid var(--gold-dk);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.9) translateY(-10px);
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .chart-tooltip.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .chart-tooltip-header {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .chart-tooltip-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
   </style>
 </head>
 
@@ -1138,13 +1233,22 @@
         <div class="chd">
           <div>
             <div class="ct">Focus Flow</div>
-            <div class="cs">This week • Mon – Sun</div>
+            <div class="cs" id="chartSubtitle">This week • Mon – Sun</div>
           </div>
-          <div class="wkb">Week<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <div class="wkb" id="wkBtn" onclick="toggleWeekMenu()">
+            <span id="wkLabel">This Week</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="6 9 12 15 18 9" />
-            </svg></div>
+            </svg>
+            <div class="wk-menu" id="wkMenu">
+              <div class="wk-opt active" onclick="setChartWeek(0, event)">This Week</div>
+              <div class="wk-opt" onclick="setChartWeek(1, event)">Last Week</div>
+              <div class="wk-opt" onclick="setChartWeek(2, event)">2 Weeks Ago</div>
+              <div class="wk-opt" onclick="setChartWeek(3, event)">3 Weeks Ago</div>
+            </div>
+          </div>
         </div>
-        <div class="cw">
+        <div class="cw" style="position:relative;">
           <svg id="lc" viewBox="0 0 650 152" preserveAspectRatio="none">
             <defs>
               <linearGradient id="AG" x1="0" y1="0" x2="0" y2="1">
@@ -1163,6 +1267,7 @@
             <line x1="40" y1="50" x2="630" y2="50" stroke="#28220e" stroke-width="1" />
             <line x1="40" y1="84" x2="630" y2="84" stroke="#28220e" stroke-width="1" />
             <line x1="40" y1="118" x2="630" y2="118" stroke="#28220e" stroke-width="1" />
+            <line id="chart-guide" x1="0" y1="16" x2="0" y2="118" stroke="rgba(200,144,42,.3)" stroke-width="1.5" stroke-dasharray="3,3" style="display:none;pointer-events:none;" />
             <path id="ca" fill="url(#AG)" />
             <path id="cl2" fill="none" stroke="#c8902a" stroke-width="2.5" stroke-linecap="round"
               stroke-linejoin="round" filter="url(#GF)" />
@@ -1176,6 +1281,7 @@
               font-weight="700">Sat</text>
             <text x="618" y="148" text-anchor="middle" font-size="11" fill="#5a4c36" font-family="Inter">Sun</text>
           </svg>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
         </div>
       </div>
 
@@ -1218,7 +1324,7 @@
     <div class="cr">
 
       <div class="p3c">
-        <div class="p3l"><span>🎯</span> Top 3 Priorities</div>
+        <div class="p3l"><span>🎯</span> Top 3 Priorities<button class="p3-clear-btn" onclick="clearP3()" title="Clear all priorities">Clear</button></div>
         <div class="p3-list" id="p3-list"></div>
         <div class="p3-progress">
           <div class="p3-prog-top"><span class="p3-prog-lbl">Today's completion</span><span class="p3-prog-val"
@@ -1554,24 +1660,57 @@
       }
     }
 
-    /* ==========================
-       6. CHART — LIVE SVG from activity data
-    ========================== */
     const XS = [82, 178, 274, 370, 466, 545, 618];
+    const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const WK_LABELS = ["This Week", "Last Week", "2 Weeks Ago", "3 Weeks Ago"];
+    var chartWeekOffset = 0;
+
+    function toggleWeekMenu() {
+      document.getElementById('wkBtn').classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      var btn = document.getElementById('wkBtn');
+      if (btn && !btn.contains(e.target)) btn.classList.remove('open');
+    });
+    function setChartWeek(offset, e) {
+      if (e) e.stopPropagation();
+      chartWeekOffset = offset;
+      document.getElementById('wkLabel').textContent = WK_LABELS[offset];
+      document.getElementById('wkBtn').classList.remove('open');
+      var opts = document.querySelectorAll('.wk-opt');
+      opts.forEach(function(o, idx) { o.classList.toggle('active', idx === offset); });
+      renderChart();
+    }
+
     function renderChart() {
       const act = getActivity();
-      const monday = getMonday(new Date());
+      const now = new Date();
+      const thisMonday = getMonday(now);
+      const monday = new Date(thisMonday);
+      monday.setDate(monday.getDate() - chartWeekOffset * 7);
       const today = new Date();
-      const todayIdx = today.getDay() === 0 ? 6 : today.getDay() - 1;
+      const todayIdx = chartWeekOffset === 0 ? (today.getDay() === 0 ? 6 : today.getDay() - 1) : -1;
+
+      // Update subtitle
+      var sub = document.getElementById('chartSubtitle');
+      if (sub) {
+        if (chartWeekOffset === 0) {
+          sub.textContent = 'This week \u2022 Mon \u2013 Sun';
+        } else {
+          var monDate = monday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          var sunD = new Date(monday); sunD.setDate(sunD.getDate() + 6);
+          var sunDate = sunD.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          sub.textContent = monDate + ' \u2013 ' + sunDate;
+        }
+      }
 
       const WD2 = [];
       for (let i = 0; i < 7; i++) { const d = new Date(monday); d.setDate(d.getDate() + i); WD2.push({ h: Math.round((act[dateKey(d)] || 0) * 10) / 10 }); }
 
       const cp = document.getElementById("cp"); cp.innerHTML = "";
       const svgEl = document.getElementById("lc");
-      svgEl.querySelectorAll("text").forEach((t, i) => {
-        if (i < 7) { t.setAttribute("fill", i === todayIdx ? "#c8902a" : "#5a4c36"); t.setAttribute("font-weight", i === todayIdx ? "700" : "400"); }
-      });
+      const guide = document.getElementById("chart-guide");
+      const tooltip = document.getElementById("chart-tooltip");
 
       const allZero = WD2.every(d => d.h === 0);
       const maxH = allZero ? 1 : Math.max(...WD2.map(d => d.h));
@@ -1584,23 +1723,81 @@
       document.getElementById("ca").setAttribute("d", L + ` L ${pts[pts.length - 1].x},${bot} L ${pts[0].x},${bot} Z`);
 
       const S = "http://www.w3.org/2000/svg";
+
+      // Render dots & glow rings for each day
       pts.forEach((p, i) => {
         const isToday = i === todayIdx;
-        const t = document.createElementNS(S, "text");
-        t.setAttribute("x", p.x); t.setAttribute("y", p.y - 12); t.setAttribute("text-anchor", "middle");
-        t.setAttribute("font-size", "10"); t.setAttribute("fill", isToday ? "#c8902a" : "#7a6040");
-        t.setAttribute("font-family", "Inter"); t.setAttribute("font-weight", isToday ? "700" : "500");
-        t.textContent = p.h + "h"; cp.appendChild(t);
-        if (isToday) {
-          const gl = document.createElementNS(S, "circle");
-          gl.setAttribute("cx", p.x); gl.setAttribute("cy", p.y); gl.setAttribute("r", "9");
-          gl.setAttribute("fill", "none"); gl.setAttribute("stroke", "rgba(200,144,42,.2)"); gl.setAttribute("stroke-width", "2");
-          cp.appendChild(gl);
-        }
+        const gl = document.createElementNS(S, "circle");
+        gl.setAttribute("id", "chart-glow-" + i);
+        gl.setAttribute("cx", p.x); gl.setAttribute("cy", p.y);
+        gl.setAttribute("r", isToday ? "9" : "0");
+        gl.setAttribute("fill", "none"); gl.setAttribute("stroke", "rgba(200,144,42,.2)"); gl.setAttribute("stroke-width", "2");
+        gl.style.transition = "all 0.15s ease";
+        cp.appendChild(gl);
         const c = document.createElementNS(S, "circle");
-        c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", isToday ? "5" : "4");
+        c.setAttribute("id", "chart-dot-" + i);
+        c.setAttribute("cx", p.x); c.setAttribute("cy", p.y);
+        c.setAttribute("r", isToday ? "5" : "4");
         c.setAttribute("fill", isToday ? "#c8902a" : "#191510"); c.setAttribute("stroke", isToday ? "#eaa830" : "#7a5010"); c.setAttribute("stroke-width", "2");
+        c.style.transition = "all 0.15s ease";
         cp.appendChild(c);
+      });
+
+      // Set default label styles
+      var texts = svgEl.querySelectorAll("text");
+      function resetLabels() {
+        for (var idx = 0; idx < 7; idx++) {
+          if (!texts[idx]) continue;
+          var isTd = idx === todayIdx;
+          texts[idx].setAttribute("fill", isTd ? "#c8902a" : "#5a4c36");
+          texts[idx].setAttribute("font-weight", isTd ? "700" : "400");
+        }
+      }
+      resetLabels();
+
+      // Build invisible hover columns over each day
+      pts.forEach(function(p, i) {
+        var xStart = i === 0 ? 40 : (pts[i - 1].x + p.x) / 2;
+        var xEnd = i === pts.length - 1 ? 630 : (p.x + pts[i + 1].x) / 2;
+        var rect = document.createElementNS(S, "rect");
+        rect.setAttribute("x", xStart);
+        rect.setAttribute("y", "0");
+        rect.setAttribute("width", xEnd - xStart);
+        rect.setAttribute("height", "140");
+        rect.setAttribute("fill", "transparent");
+        rect.style.cursor = "pointer";
+
+        rect.addEventListener("mouseenter", function() {
+          guide.setAttribute("x1", p.x); guide.setAttribute("x2", p.x);
+          guide.style.display = "block";
+          tooltip.innerHTML = '<div class="chart-tooltip-header">' + DAY_NAMES[i] + '</div><div class="chart-tooltip-val">' + p.h + ' hrs</div>';
+          tooltip.classList.add("show");
+          var svgRect = svgEl.getBoundingClientRect();
+          var cwRect = svgEl.parentElement.getBoundingClientRect();
+          var scaleX = svgRect.width / 650;
+          var scaleY = svgRect.height / 152;
+          tooltip.style.left = ((p.x * scaleX) + (svgRect.left - cwRect.left)) + "px";
+          tooltip.style.top = ((p.y * scaleY) + (svgRect.top - cwRect.top) - 54) + "px";
+          tooltip.style.transform = "translate(-50%, -10px)";
+          var dot = document.getElementById("chart-dot-" + i);
+          var glow = document.getElementById("chart-glow-" + i);
+          if (dot) { dot.setAttribute("r", "7"); dot.setAttribute("fill", "#c8902a"); dot.setAttribute("stroke", "#eaa830"); }
+          if (glow) { glow.setAttribute("r", "12"); glow.setAttribute("stroke", "rgba(200,144,42,.4)"); glow.setAttribute("stroke-width", "3"); }
+          if (texts[i]) { texts[i].setAttribute("fill", "#eaa830"); texts[i].setAttribute("font-weight", "700"); }
+        });
+
+        rect.addEventListener("mouseleave", function() {
+          guide.style.display = "none";
+          tooltip.classList.remove("show");
+          var isTd = i === todayIdx;
+          var dot = document.getElementById("chart-dot-" + i);
+          var glow = document.getElementById("chart-glow-" + i);
+          if (dot) { dot.setAttribute("r", isTd ? "5" : "4"); dot.setAttribute("fill", isTd ? "#c8902a" : "#191510"); dot.setAttribute("stroke", isTd ? "#eaa830" : "#7a5010"); }
+          if (glow) { glow.setAttribute("r", isTd ? "9" : "0"); glow.setAttribute("stroke", "rgba(200,144,42,.2)"); glow.setAttribute("stroke-width", "2"); }
+          resetLabels();
+        });
+
+        cp.appendChild(rect);
       });
     }
 
@@ -1655,7 +1852,7 @@
         div.innerHTML = `
       <div class="pck" onclick="togglePlan('${item.id}')" style="${ck}">${item.done ? '<span style="font-size:9px;color:#0c0b09">✓</span>' : ''}</div>
       <span class="pn" style="${ns}">${escHtml(item.title)}</span>
-      <span class="ptag ${item.category === 'cat-frontend' || item.category === 'cat-design' ? 'fe' : ''}">${escHtml(item.category ? item.category.replace('cat-', '') : 'task')}</span>
+      <span class="ptag">${escHtml(item.category ? item.category.replace('cat-', '') : 'task')}</span>
       <div class="ptm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${escHtml(item.time || '1h')}</div>
       <div class="pst ${item.done ? '' : 'ns'}">${item.done ? 'Done' : 'Pending'}</div>
       <div onclick="deletePlan('${item.id}')" style="cursor:pointer;color:var(--tdim);font-size:13px;padding:2px 5px;margin-left:4px;opacity:0.35;transition:opacity .2s;line-height:1" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.35">✕</div>
@@ -1706,12 +1903,12 @@
       <input id="pm-title" type="text" placeholder="Task title…" style="width:100%;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:10px 13px;color:var(--text);font-family:Inter,sans-serif;font-size:13px;outline:none;margin-bottom:10px;caret-color:var(--gold);transition:border-color .2s" onfocus="this.style.borderColor='var(--gold-dk)'" onblur="this.style.borderColor='var(--b2)'" />
       <div style="display:flex;gap:8px;margin-bottom:14px">
         <select id="pm-tag" style="flex:1;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:8px 10px;color:var(--text);font-family:Inter,sans-serif;font-size:12px;outline:none;cursor:pointer">
-          <option value="Backend">Backend</option>
-          <option value="Frontend">Frontend</option>
-          <option value="Design">Design</option>
-          <option value="DevOps">DevOps</option>
-          <option value="Research">Research</option>
+          <option value="Work">Work</option>
           <option value="Personal">Personal</option>
+          <option value="Learning">Learning</option>
+          <option value="Health">Health</option>
+          <option value="Finance">Finance</option>
+          <option value="Other">Other</option>
         </select>
         <input id="pm-time" type="text" placeholder="e.g. 1h 30m" value="1h" style="width:95px;background:var(--card2);border:1px solid var(--b2);border-radius:var(--rs);padding:8px 10px;color:var(--text);font-family:Inter,sans-serif;font-size:12px;outline:none;text-align:center"/>
       </div>
@@ -1735,7 +1932,7 @@
         if (!title) { titleInput.style.borderColor = "var(--orange)"; titleInput.focus(); return; }
         const tag = document.getElementById("pm-tag").value;
         const time = document.getElementById("pm-time").value.trim() || "1h";
-        const tagType = (tag === "Frontend" || tag === "Design") ? "fe" : "be";
+        const tagType = '';
         const plan = getPlan();
         plan.push({
           id: Date.now(),
@@ -1788,7 +1985,7 @@
       <div class="p3-body">
         <div class="p3-title">${escHtml(item.title)}</div>
         <div class="p3-meta">
-          <span class="p3-tag ${item.category === 'cat-frontend' || item.category === 'cat-design' ? 'fe' : ''}">${escHtml(item.category ? item.category.replace('cat-', '') : 'task')}</span>
+          <span class="p3-tag">${escHtml(item.category ? item.category.replace('cat-', '') : 'task')}</span>
           <span class="p3-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${escHtml(item.time || '1h')}</span>
         </div>
       </div>
@@ -1805,6 +2002,13 @@
     }
 
     function toggleP3Live(idx) { togglePlan(idx); }
+
+    function clearP3() {
+      const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+      tasks.forEach(t => { t.topPriority = false; });
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderP3();
+    }
 
     /* ==========================
        10. AI FOCUS TIP — LIVE (rotates daily)
